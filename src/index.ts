@@ -7,7 +7,7 @@ export { makeT, makeFormats, resolveLang, type Formats, type Lang, type Strings,
 export { UI_STRINGS, type UiStringKey } from "./lib/strings.ts";
 
 // Server, data, session
-export { api, ApiError, SIGNED_OUT_EVENT, setApiConnection, serverUrl, type AuthConfig, type Session, type ShellUser, type UpdateStatus } from "./lib/api.ts";
+export { api, ApiError, SIGNED_OUT_EVENT, setApiConnection, setApiParams, serverUrl, type AuthConfig, type Session, type ShellUser, type UpdateStatus } from "./lib/api.ts";
 export { useApi, invalidate, prefetch, refreshLive, setLiveInterval, useFetching, useMediaQuery, useFlash, MOBILE_QUERY, type Loaded } from "./lib/hooks.ts";
 export { useAuth } from "./lib/auth.ts";
 export { useUpdateCheck, type UpdateCheck } from "./lib/updates.ts";

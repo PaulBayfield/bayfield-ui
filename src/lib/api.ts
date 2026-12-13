@@ -4,9 +4,12 @@
 
 export class ApiError extends Error {
   status: number;
-  constructor(status: number, message: string) {
+  /** The server's error code, when it sends one. */
+  code?: string;
+  constructor(status: number, message: string, code?: string) {
     super(message);
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -21,20 +24,33 @@ export function setApiConnection(c: { url: string; key: string } | null) {
   connection = c ? { url: c.url.replace(/\/+$/, ""), key: c.key } : null;
 }
 
+/** Query parameters added to every request (a public link's token); null for none. */
+let extraParams: Record<string, string> | null = null;
+
+export function setApiParams(params: Record<string, string> | null) {
+  extraParams = params;
+}
+
+function withParams(path: string): string {
+  if (!extraParams) return path;
+  const q = new URLSearchParams(extraParams).toString();
+  return `${path}${path.includes("?") ? "&" : "?"}${q}`;
+}
+
 /** The server's address: the connected one, else this page's origin. */
 export const serverUrl = () => connection?.url ?? location.origin;
 
-/** Status 0: the server couldn't be reached. */
-export async function api<T>(path: string, init?: { method?: string; body?: unknown; headers?: Record<string, string> }): Promise<T> {
+/** Status 0: the server couldn't be reached. `body` is sent as JSON, `form` as multipart (uploads). */
+export async function api<T>(path: string, init?: { method?: string; body?: unknown; form?: FormData; headers?: Record<string, string> }): Promise<T> {
   const headers: Record<string, string> = { ...init?.headers };
   if (init?.body !== undefined) headers["Content-Type"] = "application/json";
   if (connection) headers.Authorization = `Bearer ${connection.key}`;
   let res: Response;
   try {
-    res = await fetch(`${connection?.url ?? ""}/api${path}`, {
-      method: init?.method ?? (init?.body !== undefined ? "POST" : "GET"),
+    res = await fetch(`${connection?.url ?? ""}/api${withParams(path)}`, {
+      method: init?.method ?? (init?.body !== undefined || init?.form ? "POST" : "GET"),
       headers,
-      body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
+      body: init?.form ?? (init?.body !== undefined ? JSON.stringify(init.body) : undefined),
       credentials: connection ? "omit" : "same-origin",
     });
   } catch {
@@ -43,9 +59,10 @@ export async function api<T>(path: string, init?: { method?: string; body?: unkn
   if (!res.ok) {
     const data = await res.json().catch(() => null);
     if (res.status === 401 && !path.startsWith("/auth/")) window.dispatchEvent(new Event(SIGNED_OUT_EVENT));
-    throw new ApiError(res.status, data?.error ?? data?.message ?? `Request failed (${res.status})`);
+    throw new ApiError(res.status, data?.error ?? data?.message ?? data?.code ?? `Request failed (${res.status})`, data?.code);
   }
-  return res.status === 204 ? (undefined as T) : res.json();
+  if (res.status === 204) return undefined as T;
+  return ((res.headers.get("content-type") ?? "").includes("json") ? res.json() : res.text()) as Promise<T>;
 }
 
 // --- What every bayfield.dev server answers ---
