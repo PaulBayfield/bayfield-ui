@@ -9,7 +9,7 @@ import { ConfirmDialog, useToast } from "../common.tsx";
 import { useShell } from "../shell/context.ts";
 import { PageHeader, Row } from "./parts.tsx";
 
-/** Saves a profile change (PATCH /app/profile) and shows the result, or the error. */
+/** Saves an app's own profile field (PATCH /app/profile) and shows the result, or the error. Not the name or email: they come from single sign-on. */
 export function useSaveProfile<Me extends ShellUser>(onSaved: (me: Me) => void) {
   const { t } = useUiSettings();
   const toast = useToast();
@@ -30,14 +30,16 @@ export function useSaveProfile<Me extends ShellUser>(onSaved: (me: Me) => void) 
   return { save, busy };
 }
 
-/** Name, email and deleting the account. `children`: the app's own profile rows. */
-export function ProfilePage<Me extends ShellUser>({ onSaved, children }: { onSaved: (me: Me) => void; children?: ReactNode }) {
+/**
+ * The account: username, and the name and email from the single sign-on account (read-only: the
+ * identity provider owns them), then deleting it. `provider`: the sign-in provider's name.
+ * `children`: the app's own profile rows (a nickname, an avatar…), saved with useSaveProfile.
+ */
+export function ProfilePage({ provider, children }: { provider?: string; children?: ReactNode }) {
   const { t } = useUiSettings();
   const { user, signOut } = useShell();
-  const { save, busy } = useSaveProfile(onSaved);
-  const [name, setName] = useState(user.name);
-  const [email, setEmail] = useState(user.email ?? "");
   const [deleting, setDeleting] = useState(false);
+  const fromSso = t("managedBySso", { name: provider ?? "SSO" });
 
   return (
     <>
@@ -46,33 +48,11 @@ export function ProfilePage<Me extends ShellUser>({ onSaved, children }: { onSav
         <Row label={t("username")} hint={t("usernameHint")}>
           <span className="muted">{user.id}</span>
         </Row>
-        <Row label={t("nameLabel")}>
-          <form
-            className="inline-form"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void save({ name });
-            }}
-          >
-            <input className="text-field" value={name} maxLength={100} onChange={(e) => setName(e.target.value)} />
-            <button className="primary-button" disabled={busy || name.trim() === user.name}>
-              {t("save")}
-            </button>
-          </form>
+        <Row label={t("nameLabel")} hint={fromSso}>
+          <span className="muted">{user.name || "—"}</span>
         </Row>
-        <Row label={t("emailLabel")} hint={t("emailHint")}>
-          <form
-            className="inline-form"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void save({ email });
-            }}
-          >
-            <input className="text-field" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-            <button className="primary-button" disabled={busy || email.trim() === (user.email ?? "")}>
-              {t("save")}
-            </button>
-          </form>
+        <Row label={t("emailLabel")} hint={fromSso}>
+          <span className="muted">{user.email ?? "—"}</span>
         </Row>
       </section>
       {children}
