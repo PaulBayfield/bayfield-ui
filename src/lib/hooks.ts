@@ -21,10 +21,23 @@ const cache = new Map<string, unknown>();
 
 export interface Loaded<T> {
   data: T | undefined;
+  /** The path `data` was loaded from: while the next path loads, the previous data stays on screen. */
+  for: string | null;
   error: string | null;
   loading: boolean;
   reload: () => void;
 }
+
+/** Loads `path` into the cache ahead of time (the days next to the one on screen), quietly. */
+export function prefetch(path: string) {
+  if (cache.has(path) || prefetching.has(path)) return;
+  prefetching.add(path);
+  api(path).then(
+    (value) => cache.set(path, value),
+    () => {},
+  ).finally(() => prefetching.delete(path));
+}
+const prefetching = new Set<string>();
 
 /** How often live data is refetched while the page is visible. */
 const LIVE_INTERVAL = 60_000;
@@ -68,6 +81,7 @@ function subscribeLive(listener: () => void): () => void {
  */
 export function useApi<T>(path: string | null, live = false): Loaded<T> {
   const [data, setData] = useState<T | undefined>(() => (path ? (cache.get(path) as T | undefined) : undefined));
+  const [dataFor, setDataFor] = useState<string | null>(() => (path && cache.has(path) ? path : null));
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(!!path);
   const [nonce, setNonce] = useState(0);
@@ -88,13 +102,17 @@ export function useApi<T>(path: string | null, live = false): Loaded<T> {
     const silent = quiet.current;
     quiet.current = false;
     const hit = cache.get(path) as T | undefined;
-    if (hit !== undefined) setData(hit);
+    if (hit !== undefined) {
+      setData(hit);
+      setDataFor(path);
+    }
     if (!silent) setLoading(true);
     api<T>(path).then(
       (value) => {
         cache.set(path, value);
         if (live) {
           setData(value);
+          setDataFor(path);
           setError(null);
           setLoading(false);
         }
@@ -112,7 +130,7 @@ export function useApi<T>(path: string | null, live = false): Loaded<T> {
   }, [path, nonce]);
 
   const reload = useCallback(() => setNonce((n) => n + 1), []);
-  return { data, error, loading, reload };
+  return { data, for: dataFor, error, loading, reload };
 }
 
 /** Drops cached responses (after a change that affects stats). */
