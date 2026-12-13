@@ -40,7 +40,12 @@ export function prefetch(path: string) {
 const prefetching = new Set<string>();
 
 /** How often live data is refetched while the page is visible. */
-const LIVE_INTERVAL = 60_000;
+let LIVE_INTERVAL = 60_000;
+
+/** How often live data is refetched (default a minute): call once, before the app renders. */
+export function setLiveInterval(ms: number) {
+  LIVE_INTERVAL = ms;
+}
 
 /** One shared clock for every live hook, so they all refresh together. */
 const liveListeners = new Set<() => void>();
