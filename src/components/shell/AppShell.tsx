@@ -180,9 +180,9 @@ export function AppShell(props: AppShellProps) {
       else if (k === "/") setSearchOpen(true);
       else if (k === "." && hasPanel) togglePanel();
       else {
-        const own = shortcuts.find((s) => s.key && s.run && s.enabled !== false && s.key.toLowerCase() === k);
+        const own = shortcuts.find((s) => s.key && s.run && s.enabled !== false && (Array.isArray(s.key) ? s.key : [s.key]).some((key) => key.toLowerCase() === k));
         if (!own) return;
-        own.run!();
+        own.run!(k);
       }
       e.preventDefault();
     };

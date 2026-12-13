@@ -10,8 +10,9 @@ export interface AppShortcut {
   /** Already translated. */
   label: string;
   /** A single key (no modifier) that runs `run`: "n", "arrowleft"… Without it the shortcut is only listed. */
-  key?: string;
-  run?: () => void;
+  key?: string | string[];
+  /** Gets the key pressed (one of `key`). */
+  run?: (key: string) => void;
   /** false: listed, but the key does nothing now (not on the right page…). */
   enabled?: boolean;
 }
