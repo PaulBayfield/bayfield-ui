@@ -62,6 +62,8 @@ export interface AppShellProps {
   openPanelOn?: unknown;
   /** Shown between the toolbar and the page, outside its scrolling area (tabs). */
   subbar?: ReactNode;
+  /** Shown below the page, outside its scrolling area (a phone's tab bar). */
+  footer?: ReactNode;
   /** Class names added to the page's container (<div className="content">). */
   contentClassName?: string;
 
@@ -230,6 +232,7 @@ export function AppShell(props: AppShellProps) {
               {props.children}
             </ErrorBoundary>
           </div>
+          {props.footer}
         </main>
         {panelVisible && (
           <>
