@@ -1,0 +1,30 @@
+import { createContext, useContext } from "react";
+import type { ShellUser } from "../../lib/api.ts";
+import type { UpdateCheck } from "../../lib/updates.ts";
+
+export interface ShellValue {
+  user: ShellUser;
+  signOut: () => void;
+  /** Phone-sized layout: the sidebar is a drawer, the panel a sheet. */
+  mobile: boolean;
+  sidebarVisible: boolean;
+  toggleSidebar: () => void;
+  panelVisible: boolean;
+  togglePanel: () => void;
+  openSearch: () => void;
+  /** Opens Settings on that page (the first one if none). */
+  openSettings: (page?: string) => void;
+  /** The release check, shared by Settings' version badge and About page. */
+  updates: UpdateCheck;
+  /** The running version (the server's, else the build's). */
+  version: string;
+}
+
+export const ShellContext = createContext<ShellValue | null>(null);
+
+/** The shell's state and actions: toggles, search, settings, the signed-in user. */
+export function useShell(): ShellValue {
+  const value = useContext(ShellContext);
+  if (!value) throw new Error("useShell outside <AppShell>");
+  return value;
+}

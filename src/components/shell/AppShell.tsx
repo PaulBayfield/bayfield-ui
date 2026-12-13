@@ -1,0 +1,196 @@
+// The signed-in app's frame, the same in every bayfield.dev app: sidebar (left) · toolbar and the
+// page (center) · side panel (right); a drawer and a sheet on phones. It owns the layout state,
+// the shared keyboard shortcuts, the search palette and the settings dialog; the app fills it in.
+
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import type { ShellUser } from "../../lib/api.ts";
+import { MOBILE_QUERY, useMediaQuery } from "../../lib/hooks.ts";
+import { usePrefsSync } from "../../lib/prefs.ts";
+import { useUiSettings } from "../../lib/settings.tsx";
+import { useUpdateCheck } from "../../lib/updates.ts";
+import { SettingsDialog, type SettingsGroup } from "../settings/SettingsDialog.tsx";
+import { ShellContext, type ShellValue } from "./context.ts";
+import { SearchDialog, type SearchSource } from "./SearchDialog.tsx";
+import type { AppShortcut } from "./shortcuts.tsx";
+import { Sidebar } from "./Sidebar.tsx";
+import { Toolbar } from "./Toolbar.tsx";
+
+export interface AppShellProps {
+  user: ShellUser;
+  signOut: () => void;
+  /** The build's version (__APP_VERSION__); the server's answer replaces it once known. */
+  version: string;
+
+  /** Toolbar title. */
+  title: ReactNode;
+  /** Shows the toolbar's spinner. */
+  loading?: boolean;
+  /** Toolbar buttons, before the account menu (the app's primary action). */
+  actions?: ReactNode;
+
+  /** The sidebar's content under its top row: <SidebarNav>, <SidebarScroll>… */
+  sidebar: ReactNode;
+
+  /** The side panel (an <aside className="panel">), rendered while it's visible. None: no toggle. */
+  panel?: ReactNode;
+  /** An item is open in the panel: it shows even when hidden; toggling or Esc calls onPanelDismiss. */
+  panelFocus?: boolean;
+  onPanelDismiss?: () => void;
+
+  /** The app's results in the search palette (Ctrl+K). */
+  search: SearchSource;
+  searchPlaceholder?: string;
+
+  /** Settings pages, in groups. */
+  settings: SettingsGroup[];
+
+  /** The app's own shortcuts, listed between the shared ones; those with `key` and `run` are handled. */
+  shortcuts?: AppShortcut[];
+
+  /** Changes when the user navigates: closes the drawer on phones. */
+  location?: unknown;
+  /** Shown on phones over the page (a floating action button). */
+  fab?: ReactNode;
+
+  children: ReactNode;
+}
+
+const OPEN_LAYER = ".dialog-backdrop, .picker";
+
+/** Settings opened from a link (?settings=page), dropped from the address once read. */
+function settingsFromUrl(): string | null {
+  const url = new URL(location.href);
+  const page = url.searchParams.get("settings");
+  if (page === null) return null;
+  url.searchParams.delete("settings");
+  history.replaceState(history.state, "", url);
+  return page;
+}
+
+export function AppShell(props: AppShellProps) {
+  const { settings, update } = useUiSettings();
+  // Shared with the other bayfield.dev apps (prefs.bayfield.dev).
+  usePrefsSync({ theme: settings.theme, customThemes: settings.customThemes, customTheme: settings.customTheme, language: settings.language }, update);
+  const mobile = useMediaQuery(MOBILE_QUERY);
+  const updates = useUpdateCheck();
+  const [drawer, setDrawer] = useState(false);
+  const [mobilePanel, setMobilePanel] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [settingsPage, setSettingsPage] = useState<string | null>(settingsFromUrl);
+
+  const { panelFocus = false, onPanelDismiss, shortcuts = [] } = props;
+  const hasPanel = props.panel !== undefined;
+
+  // Close the drawer when navigating on phones.
+  useEffect(() => setDrawer(false), [props.location]);
+
+  const firstPage = props.settings[0]?.items[0]?.id ?? "";
+  const sidebarVisible = mobile ? drawer : settings.sidebar;
+  const panelVisible = hasPanel && (mobile ? mobilePanel || panelFocus : settings.panel || panelFocus);
+  const toggleSidebar = () => (mobile ? setDrawer((d) => !d) : update({ sidebar: !settings.sidebar }));
+  const togglePanel = () => {
+    if (!hasPanel) return;
+    if (panelFocus) onPanelDismiss?.();
+    if (mobile) setMobilePanel((p) => !p);
+    else update({ panel: !panelVisible });
+  };
+  const version = updates.status?.current && updates.status.current !== "dev" ? updates.status.current : props.version;
+
+  const value: ShellValue = {
+    user: props.user,
+    signOut: props.signOut,
+    mobile,
+    sidebarVisible,
+    toggleSidebar,
+    panelVisible,
+    togglePanel,
+    openSearch: () => setSearchOpen(true),
+    openSettings: (page) => setSettingsPage(page ?? firstPage),
+    updates,
+    version,
+  };
+
+  // The same keys in every app.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement;
+      const inField = !!target.closest?.("input, textarea, select, [contenteditable]");
+      const ctrl = e.ctrlKey || e.metaKey;
+      const k = e.key.toLowerCase();
+
+      if (ctrl && !e.altKey && !e.shiftKey && (k === "b" || k === "\\")) {
+        e.preventDefault();
+        toggleSidebar();
+        return;
+      }
+      if (ctrl && !e.altKey && k === "k") {
+        e.preventDefault();
+        setSearchOpen(true);
+        return;
+      }
+      if (ctrl && !e.altKey && e.key === ",") {
+        e.preventDefault();
+        setSettingsPage((p) => p ?? firstPage);
+        return;
+      }
+      if (ctrl && !e.altKey && k === "." && hasPanel) {
+        e.preventDefault();
+        togglePanel();
+        return;
+      }
+      if (k === "escape" && !settingsPage && !searchOpen && !document.querySelector(OPEN_LAYER)) {
+        if (mobile && (drawer || mobilePanel)) {
+          setDrawer(false);
+          setMobilePanel(false);
+        } else if (panelFocus && !inField) onPanelDismiss?.();
+        return;
+      }
+
+      // Single keys: not while typing, in a dialog, or with modifiers.
+      if (ctrl || e.altKey || inField || settingsPage || searchOpen) return;
+      if (document.querySelector(OPEN_LAYER)) return;
+      if (k === "\\") toggleSidebar();
+      else if (k === "/") setSearchOpen(true);
+      else if (k === "." && hasPanel) togglePanel();
+      else {
+        const own = shortcuts.find((s) => s.key && s.run && s.key.toLowerCase() === k);
+        if (!own) return;
+        own.run!();
+      }
+      e.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  const settingsPages = useMemo(() => props.settings.flatMap((g) => g.items.map(({ id, label }) => ({ id, label }))), [props.settings]);
+
+  return (
+    <ShellContext.Provider value={value}>
+      <div className="app">
+        {sidebarVisible && (
+          <>
+            {mobile && <div className="sidebar-backdrop" onClick={() => setDrawer(false)} />}
+            <Sidebar>{props.sidebar}</Sidebar>
+          </>
+        )}
+        <main className="main">
+          <Toolbar title={props.title} loading={props.loading} actions={props.actions} panel={hasPanel} />
+          <div className="content">{props.children}</div>
+        </main>
+        {panelVisible && props.panel}
+        {mobile && !panelVisible && props.fab}
+      </div>
+      {searchOpen && (
+        <SearchDialog
+          source={props.search}
+          placeholder={props.searchPlaceholder}
+          settingsPages={settingsPages}
+          openSettings={(page) => setSettingsPage(page)}
+          onClose={() => setSearchOpen(false)}
+        />
+      )}
+      {settingsPage !== null && <SettingsDialog groups={props.settings} page={settingsPage} onClose={() => setSettingsPage(null)} />}
+    </ShellContext.Provider>
+  );
+}

@@ -1,0 +1,43 @@
+{
+  "name": "@paulbayfield/ui",
+  "version": "0.1.0",
+  "description": "The shell and components shared by every *.bayfield.dev app: toolbar, sidebar, side panel, settings, search, shortcuts, themes.",
+  "license": "AGPL-3.0-only",
+  "author": "Paul Bayfield",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PaulBayfield/bayfield-ui.git"
+  },
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles/index.css",
+    "./tokens.css": "./dist/styles/tokens.css",
+    "./shell.css": "./dist/styles/shell.css"
+  },
+  "scripts": {
+    "build": "node scripts/clean.mjs && tsc -p tsconfig.build.json && node scripts/copy-css.mjs",
+    "check": "tsc --noEmit",
+    "prepare": "npm run build"
+  },
+  "peerDependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "~7.0.2"
+  }
+}
