@@ -121,6 +121,12 @@ export const BookOpen = (p: P) => (
     <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
   </Icon>
 );
+/** Filled: a charging mark. */
+export const Bolt = ({ size = 16 }: P) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="currentColor" />
+  </svg>
+);
 export const Bot = (p: P) => (
   <Icon {...p}>
     <path d="M12 8V4H8" />
