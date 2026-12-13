@@ -16,11 +16,11 @@ export function Sidebar({ children }: { children: ReactNode }) {
   return (
     <aside className="sidebar" style={{ "--sidebar-w": `${settings.sidebarWidth}px` } as CSSProperties}>
       <ResizeHandle />
-      <div className="sidebar-top">
+      <div className="sidebar-top" data-tauri-drag-region>
         <button className="icon-button" title={`${t("toggleSidebar")} (Ctrl+B)`} aria-label={t("toggleSidebar")} onClick={toggleSidebar}>
           <PanelLeft />
         </button>
-        <div className="toolbar-spacer" />
+        <div className="toolbar-spacer" data-tauri-drag-region />
         <button className="icon-button" title={`${t("search")} (Ctrl+K)`} aria-label={t("search")} onClick={openSearch}>
           <Search />
         </button>

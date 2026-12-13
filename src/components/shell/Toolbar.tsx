@@ -8,19 +8,21 @@ import { Dropdown as Floating } from "../pickers.tsx";
 import { PanelLeft, PanelRight, RefreshCw } from "../icons.tsx";
 import { useShell } from "./context.ts";
 
-export function Toolbar({ title, loading, actions, panel = true, panelBadge }: { title: ReactNode; loading?: boolean; actions?: ReactNode; panel?: boolean; panelBadge?: ReactNode }) {
+export function Toolbar({ title, loading, actions, panel = true, panelBadge, windowControls }: { title: ReactNode; loading?: boolean; actions?: ReactNode; panel?: boolean; panelBadge?: ReactNode; windowControls?: ReactNode }) {
   const { t } = useUiSettings();
   const { sidebarVisible, toggleSidebar, panelVisible, togglePanel } = useShell();
   return (
-    <header className="toolbar">
+    <header className="toolbar" data-tauri-drag-region>
       {!sidebarVisible && (
         <button className="icon-button" title={`${t("toggleSidebar")} (Ctrl+B)`} aria-label={t("toggleSidebar")} onClick={toggleSidebar}>
           <PanelLeft />
         </button>
       )}
-      <h1 className="toolbar-title">{title}</h1>
+      <h1 className="toolbar-title" data-tauri-drag-region>
+        {title}
+      </h1>
       {loading && <span className="spinner" aria-label={t("loading")} />}
-      <div className="toolbar-spacer" />
+      <div className="toolbar-spacer" data-tauri-drag-region />
       {actions}
       {/* The profile last, right before the side panel toggle (as in every bayfield.dev app). */}
       <AccountMenu />
@@ -36,6 +38,8 @@ export function Toolbar({ title, loading, actions, panel = true, panelBadge }: {
           {panelBadge && !panelVisible && <span className="panel-toggle-count">{panelBadge}</span>}
         </button>
       )}
+      {/* A desktop app's window buttons, here while the side panel (which then has them) is hidden. */}
+      {windowControls && !(panel && panelVisible) && windowControls}
     </header>
   );
 }

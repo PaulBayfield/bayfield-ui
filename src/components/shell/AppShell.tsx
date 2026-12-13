@@ -64,6 +64,9 @@ export interface AppShellProps {
 
   /** Changes when the user navigates: closes the drawer on phones. */
   location?: unknown;
+  /** A desktop app's window buttons (minimize, maximize, close), at the toolbar's end while the side
+   *  panel is hidden; the panel shows them itself otherwise. */
+  windowControls?: ReactNode;
   /** Shown on phones over the page (a floating action button). */
   fab?: ReactNode;
 
@@ -172,7 +175,6 @@ export function AppShell(props: AppShellProps) {
           // Typing in the item open in the panel: Esc closes it (cancels the edit) at once.
           onPanelDismiss?.();
         } else if (inField) target.blur();
-
         return;
       }
 
@@ -205,7 +207,7 @@ export function AppShell(props: AppShellProps) {
           </>
         )}
         <main className="main">
-          <Toolbar title={props.title} loading={props.loading} actions={props.actions} panel={hasPanel} panelBadge={props.panelBadge} />
+          <Toolbar title={props.title} loading={props.loading} actions={props.actions} panel={hasPanel} panelBadge={props.panelBadge} windowControls={props.windowControls} />
           <div className={props.contentClassName ? `content ${props.contentClassName}` : "content"}>{props.children}</div>
         </main>
         {panelVisible && (
