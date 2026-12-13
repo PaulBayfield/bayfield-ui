@@ -11,7 +11,10 @@ export interface SettingsPageDef {
   /** Translated. */
   label: string;
   icon: ReactNode;
-  render: () => ReactNode;
+  /** The page. Leave out with `run`. */
+  render?: () => ReactNode;
+  /** Instead of a page: Settings closes and this runs (a link to a page of the app…). */
+  run?: () => void;
 }
 
 export interface SettingsGroup {
@@ -24,8 +27,9 @@ export function SettingsDialog({ groups, page: initialPage, onClose }: { groups:
   const { t } = useUiSettings();
   const { updates, version } = useShell();
   const all = groups.flatMap((g) => g.items);
-  const [page, setPage] = useState(initialPage ?? all[0]?.id);
-  const current = all.find((i) => i.id === page) ?? all[0];
+  const pages = all.filter((i) => i.render);
+  const [page, setPage] = useState(initialPage ?? pages[0]?.id);
+  const current = pages.find((i) => i.id === page) ?? pages[0];
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && !document.querySelector(".dialog") && onClose();
@@ -41,7 +45,12 @@ export function SettingsDialog({ groups, page: initialPage, onClose }: { groups:
             <div key={g.label} style={{ display: "contents" }}>
               <div className={`settings-nav-label${i > 0 ? " spaced" : ""}`}>{g.label}</div>
               {g.items.map((item) => (
-                <button key={item.id} className={`settings-nav-item${current?.id === item.id ? " active" : ""}`} onClick={() => setPage(item.id)}>
+                <button key={item.id} className={`settings-nav-item${current?.id === item.id ? " active" : ""}`} onClick={() => {
+                    if (!item.run) return setPage(item.id);
+                    onClose();
+                    item.run();
+                  }}
+                >
                   {item.icon}
                   <span>{item.label}</span>
                 </button>
@@ -61,7 +70,7 @@ export function SettingsDialog({ groups, page: initialPage, onClose }: { groups:
           </button>
           {current && (
             <div className="settings-page" key={current.id}>
-              {current.render()}
+              {current.render?.()}
             </div>
           )}
         </div>

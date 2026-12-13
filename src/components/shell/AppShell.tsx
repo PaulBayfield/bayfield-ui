@@ -113,6 +113,14 @@ export function AppShell(props: AppShellProps) {
   }, [props.openPanelOn]);
 
   const firstPage = props.settings[0]?.items[0]?.id ?? "";
+  /** A page opens in Settings; an entry with `run` runs instead. */
+  const openSettings = (page: string) => {
+    const item = props.settings.flatMap((g) => g.items).find((i) => i.id === page);
+    if (item?.run) {
+      setSettingsPage(null);
+      item.run();
+    } else setSettingsPage(page);
+  };
   const sidebarVisible = mobile ? drawer : settings.sidebar;
   const panelVisible = hasPanel && (mobile ? mobilePanel || panelFocus : settings.panel || panelFocus);
   const toggleSidebar = () => (mobile ? setDrawer((d) => !d) : update({ sidebar: !settings.sidebar }));
@@ -133,7 +141,8 @@ export function AppShell(props: AppShellProps) {
     panelVisible,
     togglePanel,
     openSearch: () => setSearchOpen(true),
-    openSettings: (page) => setSettingsPage(page ?? firstPage),
+    openSettings: (page) => openSettings(page ?? firstPage),
+    closeSettings: () => setSettingsPage(null),
     updates,
     version,
   };
@@ -224,7 +233,7 @@ export function AppShell(props: AppShellProps) {
           lookup={props.searchLookup}
           placeholder={props.searchPlaceholder}
           settingsPages={settingsPages}
-          openSettings={(page) => setSettingsPage(page)}
+          openSettings={openSettings}
           onClose={() => setSearchOpen(false)}
         />
       )}

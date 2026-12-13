@@ -14,6 +14,7 @@ export interface ShellValue {
   openSearch: () => void;
   /** Opens Settings on that page (the first one if none). */
   openSettings: (page?: string) => void;
+  closeSettings: () => void;
   /** The release check, shared by Settings' version badge and About page. */
   updates: UpdateCheck;
   /** The running version (the server's, else the build's). */
