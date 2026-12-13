@@ -34,8 +34,10 @@ export function useSaveProfile<Me extends ShellUser>(onSaved: (me: Me) => void) 
  * The account: username, and the name and email from the single sign-on account (read-only: the
  * identity provider owns them), then deleting it. `provider`: the sign-in provider's name.
  * `children`: the app's own profile rows (a nickname, an avatar…), saved with useSaveProfile.
+ * `name`: replaces the read-only name row, for an app whose sign-in doesn't own the name.
+ * `username`: false hides the account name row (an internal id, as for a Spotify sign-in).
  */
-export function ProfilePage({ provider, children }: { provider?: string; children?: ReactNode }) {
+export function ProfilePage({ provider, name, username = true, children }: { provider?: string; name?: ReactNode; username?: boolean; children?: ReactNode }) {
   const { t } = useUiSettings();
   const { user, signOut } = useShell();
   const [deleting, setDeleting] = useState(false);
@@ -45,12 +47,16 @@ export function ProfilePage({ provider, children }: { provider?: string; childre
     <>
       <PageHeader title={t("profile")} hint={t("profileHint")} />
       <section className="settings-rows">
-        <Row label={t("username")} hint={t("usernameHint")}>
-          <span className="muted">{user.id}</span>
-        </Row>
-        <Row label={t("nameLabel")} hint={fromSso}>
-          <span className="muted">{user.name || "—"}</span>
-        </Row>
+        {username && (
+          <Row label={t("username")} hint={t("usernameHint")}>
+            <span className="muted">{user.id}</span>
+          </Row>
+        )}
+        {name ?? (
+          <Row label={t("nameLabel")} hint={fromSso}>
+            <span className="muted">{user.name || "—"}</span>
+          </Row>
+        )}
         <Row label={t("emailLabel")} hint={fromSso}>
           <span className="muted">{user.email ?? "—"}</span>
         </Row>
