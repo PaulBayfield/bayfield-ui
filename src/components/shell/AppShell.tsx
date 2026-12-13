@@ -17,7 +17,10 @@ import { Sidebar } from "./Sidebar.tsx";
 import { Toolbar } from "./Toolbar.tsx";
 
 export interface AppShellProps {
-  user: ShellUser;
+  /** null: signed out, for an app that shows something without an account; give `signIn`. */
+  user: ShellUser | null;
+  /** Signs in (the account menu's place shows a Sign in button while signed out). */
+  signIn?: () => void;
   signOut: () => void;
   /** The build's version (__APP_VERSION__); the server's answer replaces it once known. */
   version: string;
@@ -141,6 +144,7 @@ export function AppShell(props: AppShellProps) {
 
   const value: ShellValue = {
     user: props.user,
+    signIn: props.signIn,
     signOut: props.signOut,
     mobile,
     sidebarVisible,

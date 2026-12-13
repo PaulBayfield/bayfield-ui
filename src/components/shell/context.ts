@@ -3,7 +3,9 @@ import type { ShellUser } from "../../lib/api.ts";
 import type { UpdateCheck } from "../../lib/updates.ts";
 
 export interface ShellValue {
-  user: ShellUser;
+  /** null: signed out (an app that has things to show without an account). */
+  user: ShellUser | null;
+  signIn?: () => void;
   signOut: () => void;
   /** Phone-sized layout: the sidebar is a drawer, the panel a sheet. */
   mobile: boolean;
@@ -31,4 +33,11 @@ export function useShell(): ShellValue {
   const value = useContext(ShellContext);
   if (!value) throw new Error("useShell outside <AppShell>");
   return value;
+}
+
+/** The signed-in user, on pages only shown when signed in. */
+export function useUser(): ShellUser {
+  const { user } = useShell();
+  if (!user) throw new Error("useUser while signed out");
+  return user;
 }

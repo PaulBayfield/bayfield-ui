@@ -6,7 +6,7 @@ import { api, type Session, type ShellUser } from "../../lib/api.ts";
 import { invalidate, useApi } from "../../lib/hooks.ts";
 import { useUiSettings } from "../../lib/settings.tsx";
 import { ConfirmDialog, useToast } from "../common.tsx";
-import { useShell } from "../shell/context.ts";
+import { useShell, useUser } from "../shell/context.ts";
 import { PageHeader, Row } from "./parts.tsx";
 
 /** Saves an app's own profile field (PATCH /app/profile) and shows the result, or the error. Not the name or email: they come from single sign-on. */
@@ -39,7 +39,8 @@ export function useSaveProfile<Me extends ShellUser>(onSaved: (me: Me) => void) 
  */
 export function ProfilePage({ provider, name, username = true, children }: { provider?: string; name?: ReactNode; username?: boolean; children?: ReactNode }) {
   const { t } = useUiSettings();
-  const { user, signOut } = useShell();
+  const { signOut } = useShell();
+  const user = useUser();
   const [deleting, setDeleting] = useState(false);
   const fromSso = t("managedBySso", { name: provider ?? "SSO" });
 

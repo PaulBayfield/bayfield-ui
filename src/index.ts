@@ -15,7 +15,7 @@ export * from "./lib/prefs.ts";
 
 // Shell
 export { AppShell, type AppShellProps } from "./components/shell/AppShell.tsx";
-export { useShell, type ShellValue } from "./components/shell/context.ts";
+export { useShell, useUser, type ShellValue } from "./components/shell/context.ts";
 export { Toolbar, ToolbarExtras, AccountMenu, RefreshButton } from "./components/shell/Toolbar.tsx";
 export { Sidebar, SidebarNav, SidebarScroll, SidebarGroup, SidebarRow, SidebarSeparator, ResizeHandle, SIDEBAR_DEFAULT_W, SIDEBAR_MAX_W, SIDEBAR_MIN_W } from "./components/shell/Sidebar.tsx";
 export { SearchDialog, normalize, type SearchLookup, type SearchResult, type SearchSource } from "./components/shell/SearchDialog.tsx";

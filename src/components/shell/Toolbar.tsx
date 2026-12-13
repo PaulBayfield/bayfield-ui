@@ -69,9 +69,15 @@ export function ToolbarExtras({ title, loading, children }: { title?: ReactNode;
 
 export function AccountMenu() {
   const { t } = useUiSettings();
-  const { user, openSettings, signOut } = useShell();
+  const { user, openSettings, signIn, signOut } = useShell();
   const [open, setOpen] = useState(false);
   const anchor = useRef<HTMLButtonElement>(null);
+  if (!user)
+    return signIn ? (
+      <button className="primary-button" onClick={signIn}>
+        {t("signIn")}
+      </button>
+    ) : null;
   return (
     <div className="menu-anchor">
       <button ref={anchor} className="avatar" title={user.email ?? user.id} aria-haspopup="menu" onClick={() => setOpen(!open)}>
