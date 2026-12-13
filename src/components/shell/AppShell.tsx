@@ -104,8 +104,8 @@ export function AppShell(props: AppShellProps) {
   const [mobilePanel, setMobilePanel] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [settingsPage, setSettingsPage] = useState<string | null>(settingsFromUrl);
-  const [toolbarSlots, setToolbarSlots] = useState<ShellValue["toolbarSlots"]>({ status: null, actions: null });
-  const setToolbarSlot = useCallback((slot: "status" | "actions", el: HTMLElement | null) => setToolbarSlots((s) => (s[slot] === el ? s : { ...s, [slot]: el })), []);
+  const [toolbarSlots, setToolbarSlots] = useState<ShellValue["toolbarSlots"]>({ title: null, status: null, actions: null });
+  const setToolbarSlot = useCallback((slot: "title" | "status" | "actions", el: HTMLElement | null) => setToolbarSlots((s) => (s[slot] === el ? s : { ...s, [slot]: el })), []);
 
   const { panelFocus = false, onPanelDismiss, shortcuts = [] } = props;
   const hasPanel = props.panel !== undefined;

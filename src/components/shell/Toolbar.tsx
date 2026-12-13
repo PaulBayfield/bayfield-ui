@@ -15,6 +15,7 @@ export function Toolbar({ title, loading, actions, panel = true, panelBadge, win
   // Stable, so React doesn't detach and attach them at every render.
   const statusRef = useCallback((el: HTMLElement | null) => setToolbarSlot("status", el), [setToolbarSlot]);
   const actionsRef = useCallback((el: HTMLElement | null) => setToolbarSlot("actions", el), [setToolbarSlot]);
+  const titleRef = useCallback((el: HTMLElement | null) => setToolbarSlot("title", el), [setToolbarSlot]);
   return (
     <header className="toolbar" data-tauri-drag-region>
       {!sidebarVisible && (
@@ -24,6 +25,7 @@ export function Toolbar({ title, loading, actions, panel = true, panelBadge, win
       )}
       <h1 className="toolbar-title" data-tauri-drag-region>
         {title}
+        <span ref={titleRef} style={{ display: "contents" }} />
       </h1>
       {loading && <span className="spinner" aria-label={t("loading")} />}
       <span ref={statusRef} style={{ display: "contents" }} />
@@ -50,13 +52,15 @@ export function Toolbar({ title, loading, actions, panel = true, panelBadge, win
   );
 }
 
-/** A page's own part of the toolbar, from inside the page (its state at hand): a spinner while it
- *  loads, and actions before the app's (a search field, a "New" button…). */
-export function ToolbarExtras({ loading, children }: { loading?: boolean; children?: ReactNode }) {
+/** A page's own part of the toolbar, from inside the page (its state at hand): its title (an
+ *  artist's name, after the app's title if it gives one), a spinner while it loads, and actions
+ *  before the app's (a search field, a "New" button…). */
+export function ToolbarExtras({ title, loading, children }: { title?: ReactNode; loading?: boolean; children?: ReactNode }) {
   const { t } = useUiSettings();
   const { toolbarSlots } = useShell();
   return (
     <>
+      {title && toolbarSlots.title && createPortal(title, toolbarSlots.title)}
       {loading && toolbarSlots.status && createPortal(<span className="spinner" aria-label={t("loading")} />, toolbarSlots.status)}
       {children && toolbarSlots.actions && createPortal(children, toolbarSlots.actions)}
     </>

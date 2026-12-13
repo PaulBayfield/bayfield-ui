@@ -16,8 +16,8 @@ export interface ShellValue {
   openSettings: (page?: string) => void;
   closeSettings: () => void;
   /** Where ToolbarExtras puts a page's spinner and actions (set by the toolbar). */
-  toolbarSlots: { status: HTMLElement | null; actions: HTMLElement | null };
-  setToolbarSlot: (slot: "status" | "actions", el: HTMLElement | null) => void;
+  toolbarSlots: { title: HTMLElement | null; status: HTMLElement | null; actions: HTMLElement | null };
+  setToolbarSlot: (slot: "title" | "status" | "actions", el: HTMLElement | null) => void;
   /** The release check, shared by Settings' version badge and About page. */
   updates: UpdateCheck;
   /** The running version (the server's, else the build's). */
