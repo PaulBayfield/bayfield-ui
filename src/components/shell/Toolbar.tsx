@@ -1,7 +1,8 @@
 // The top bar, the same in every app: [sidebar toggle when the sidebar is hidden] · title ·
 // [spinner] · spacer · the app's actions · account menu · side panel toggle.
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { refreshLive, useFetching } from "../../lib/hooks.ts";
 import { useUiSettings } from "../../lib/settings.tsx";
 import { Dropdown as Floating } from "../pickers.tsx";
@@ -10,7 +11,10 @@ import { useShell } from "./context.ts";
 
 export function Toolbar({ title, loading, actions, panel = true, panelBadge, windowControls }: { title: ReactNode; loading?: boolean; actions?: ReactNode; panel?: boolean; panelBadge?: ReactNode; windowControls?: ReactNode }) {
   const { t } = useUiSettings();
-  const { sidebarVisible, toggleSidebar, panelVisible, togglePanel } = useShell();
+  const { sidebarVisible, toggleSidebar, panelVisible, togglePanel, setToolbarSlot } = useShell();
+  // Stable, so React doesn't detach and attach them at every render.
+  const statusRef = useCallback((el: HTMLElement | null) => setToolbarSlot("status", el), [setToolbarSlot]);
+  const actionsRef = useCallback((el: HTMLElement | null) => setToolbarSlot("actions", el), [setToolbarSlot]);
   return (
     <header className="toolbar" data-tauri-drag-region>
       {!sidebarVisible && (
@@ -22,7 +26,9 @@ export function Toolbar({ title, loading, actions, panel = true, panelBadge, win
         {title}
       </h1>
       {loading && <span className="spinner" aria-label={t("loading")} />}
+      <span ref={statusRef} style={{ display: "contents" }} />
       <div className="toolbar-spacer" data-tauri-drag-region />
+      <span ref={actionsRef} style={{ display: "contents" }} />
       {actions}
       {/* The profile last, right before the side panel toggle (as in every bayfield.dev app). */}
       <AccountMenu />
@@ -41,6 +47,19 @@ export function Toolbar({ title, loading, actions, panel = true, panelBadge, win
       {/* A desktop app's window buttons, here while the side panel (which then has them) is hidden. */}
       {windowControls && !(panel && panelVisible) && windowControls}
     </header>
+  );
+}
+
+/** A page's own part of the toolbar, from inside the page (its state at hand): a spinner while it
+ *  loads, and actions before the app's (a search field, a "New" button…). */
+export function ToolbarExtras({ loading, children }: { loading?: boolean; children?: ReactNode }) {
+  const { t } = useUiSettings();
+  const { toolbarSlots } = useShell();
+  return (
+    <>
+      {loading && toolbarSlots.status && createPortal(<span className="spinner" aria-label={t("loading")} />, toolbarSlots.status)}
+      {children && toolbarSlots.actions && createPortal(children, toolbarSlots.actions)}
+    </>
   );
 }
 

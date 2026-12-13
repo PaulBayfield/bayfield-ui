@@ -2,7 +2,7 @@
 // page (center) · side panel (right); a drawer and a sheet on phones. It owns the layout state,
 // the shared keyboard shortcuts, the search palette and the settings dialog; the app fills it in.
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { ShellUser } from "../../lib/api.ts";
 import { MOBILE_QUERY, useMediaQuery } from "../../lib/hooks.ts";
 import { usePrefsSync, type SharedPrefs } from "../../lib/prefs.ts";
@@ -102,6 +102,8 @@ export function AppShell(props: AppShellProps) {
   const [mobilePanel, setMobilePanel] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [settingsPage, setSettingsPage] = useState<string | null>(settingsFromUrl);
+  const [toolbarSlots, setToolbarSlots] = useState<ShellValue["toolbarSlots"]>({ status: null, actions: null });
+  const setToolbarSlot = useCallback((slot: "status" | "actions", el: HTMLElement | null) => setToolbarSlots((s) => (s[slot] === el ? s : { ...s, [slot]: el })), []);
 
   const { panelFocus = false, onPanelDismiss, shortcuts = [] } = props;
   const hasPanel = props.panel !== undefined;
@@ -143,6 +145,8 @@ export function AppShell(props: AppShellProps) {
     openSearch: () => setSearchOpen(true),
     openSettings: (page) => openSettings(page ?? firstPage),
     closeSettings: () => setSettingsPage(null),
+    toolbarSlots,
+    setToolbarSlot,
     updates,
     version,
   };
