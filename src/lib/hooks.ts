@@ -40,6 +40,18 @@ export function prefetch(path: string) {
 const prefetching = new Set<string>();
 
 /** How often live data is refetched while the page is visible. */
+/** Requests in flight: hooks asking for the same path at once (a dashboard's widgets) share one request. */
+const pending = new Map<string, Promise<unknown>>();
+
+function shared<T>(path: string): Promise<T> {
+  let p = pending.get(path) as Promise<T> | undefined;
+  if (!p) {
+    p = api<T>(path).finally(() => pending.delete(path));
+    pending.set(path, p);
+  }
+  return p;
+}
+
 let LIVE_INTERVAL = 60_000;
 
 /** How often live data is refetched (default a minute): call once, before the app renders. */
@@ -138,7 +150,7 @@ export function useApi<T>(path: string | null, live = false): Loaded<T> {
     }
     if (!silent) setLoading(true);
     setInFlight(1);
-    api<T>(path)
+    shared<T>(path)
       .then(
       (value) => {
         cache.set(path, value);
