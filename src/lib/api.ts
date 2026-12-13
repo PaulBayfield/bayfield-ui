@@ -1,4 +1,6 @@
-// Talking to the app's own server (same origin; Vite proxies /api in development).
+// Talking to the app's server.
+//  - Web: same origin, with the session cookie (Vite proxies /api in development).
+//  - Desktop app: the server it was connected to, with a personal API key (setApiConnection).
 
 export class ApiError extends Error {
   status: number;
@@ -11,17 +13,37 @@ export class ApiError extends Error {
 /** Fired on `window` when an API call answers 401: the session ended (expired, signed out elsewhere). */
 export const SIGNED_OUT_EVENT = "bayfield:signed-out";
 
-export async function api<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
-  const res = await fetch(`/api${path}`, {
-    method: init?.method ?? (init?.body !== undefined ? "POST" : "GET"),
-    headers: init?.body !== undefined ? { "Content-Type": "application/json" } : undefined,
-    body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
-    credentials: "same-origin",
-  });
+/** Where the API is and how to authenticate; null on the web (same origin, cookie). */
+let connection: { url: string; key: string } | null = null;
+
+/** A desktop app (Tauri) talks to a remote server with an API key; null: back to the same origin. */
+export function setApiConnection(c: { url: string; key: string } | null) {
+  connection = c ? { url: c.url.replace(/\/+$/, ""), key: c.key } : null;
+}
+
+/** The server's address: the connected one, else this page's origin. */
+export const serverUrl = () => connection?.url ?? location.origin;
+
+/** Status 0: the server couldn't be reached. */
+export async function api<T>(path: string, init?: { method?: string; body?: unknown; headers?: Record<string, string> }): Promise<T> {
+  const headers: Record<string, string> = { ...init?.headers };
+  if (init?.body !== undefined) headers["Content-Type"] = "application/json";
+  if (connection) headers.Authorization = `Bearer ${connection.key}`;
+  let res: Response;
+  try {
+    res = await fetch(`${connection?.url ?? ""}/api${path}`, {
+      method: init?.method ?? (init?.body !== undefined ? "POST" : "GET"),
+      headers,
+      body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
+      credentials: connection ? "omit" : "same-origin",
+    });
+  } catch {
+    throw new ApiError(0, "Can't reach the server");
+  }
   if (!res.ok) {
     const data = await res.json().catch(() => null);
     if (res.status === 401 && !path.startsWith("/auth/")) window.dispatchEvent(new Event(SIGNED_OUT_EVENT));
-    throw new ApiError(res.status, data?.error ?? `Request failed (${res.status})`);
+    throw new ApiError(res.status, data?.error ?? data?.message ?? `Request failed (${res.status})`);
   }
   return res.status === 204 ? (undefined as T) : res.json();
 }
