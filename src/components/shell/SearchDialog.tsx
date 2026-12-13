@@ -25,14 +25,19 @@ export const normalize = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "
  */
 export type SearchSource = (query: string, keep: (text: string) => boolean, raw: string) => SearchResult[];
 
+/** Results fetched from the server (addresses…), asked for once typing pauses; listed after the app's. */
+export type SearchLookup = (raw: string, signal: AbortSignal) => Promise<SearchResult[]>;
+
 export function SearchDialog({
   source,
+  lookup,
   placeholder,
   settingsPages,
   openSettings,
   onClose,
 }: {
   source: SearchSource;
+  lookup?: SearchLookup;
   placeholder?: string;
   settingsPages: { id: string; label: string }[];
   openSettings: (page: string) => void;
@@ -43,6 +48,22 @@ export function SearchDialog({
   const [active, setActive] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
   const q = normalize(query.trim());
+  const [found, setFound] = useState<SearchResult[]>([]);
+
+  useEffect(() => {
+    if (!lookup) return;
+    const ctrl = new AbortController();
+    const timer = window.setTimeout(() => {
+      lookup(query, ctrl.signal).then(
+        (r) => !ctrl.signal.aborted && setFound(r),
+        () => !ctrl.signal.aborted && setFound([]),
+      );
+    }, 300);
+    return () => {
+      ctrl.abort();
+      window.clearTimeout(timer);
+    };
+  }, [query, lookup]);
 
   const results = useMemo(() => {
     const keep = (text: string) => !q || normalize(text).includes(q);
@@ -53,14 +74,14 @@ export function SearchDialog({
         r.run();
       },
     });
-    const out = source(q, keep, query).map(close);
+    const out = [...source(q, keep, query), ...found].map(close);
     if (q) {
       for (const s of settingsPages.filter((s) => keep(s.label))) {
         out.push(close({ key: `settings:${s.id}`, section: t("settings"), title: s.label, icon: <Gear size={16} />, run: () => openSettings(s.id) }));
       }
     }
     return out;
-  }, [q, query, source, settingsPages, openSettings, onClose, t]);
+  }, [q, query, source, found, settingsPages, openSettings, onClose, t]);
 
   useEffect(() => setActive(0), [q]);
   useEffect(() => {
