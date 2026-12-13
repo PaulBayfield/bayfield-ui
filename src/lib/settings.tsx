@@ -61,8 +61,9 @@ export function createSettings<S extends BaseSettings, K extends string, F exten
   defaults: Omit<S, keyof BaseSettings> & Partial<BaseSettings>;
   /** The app's strings; the shell's are added under them. */
   strings: Strings<K>;
-  /** The app's own formats, added to (or replacing) the shared ones: f.clock(), f.distance()… */
-  formats?: (lang: Lang, shared: Formats) => F;
+  /** The app's own formats, added to (or replacing) the shared ones: f.clock(), f.distance()… They
+   *  may depend on the settings (a distance unit). */
+  formats?: (lang: Lang, shared: Formats, settings: S) => F;
   /** Adjusts what was stored before it's used (an older version's keys…). */
   migrate?: (stored: Record<string, unknown>) => Record<string, unknown>;
 }) {
@@ -146,7 +147,7 @@ export function createSettings<S extends BaseSettings, K extends string, F exten
             return next;
           }),
         t: makeT(lang, options.strings),
-        f: withFormats(lang),
+        f: withFormats(lang, settings),
         lang,
         dark,
       };
@@ -159,9 +160,9 @@ export function createSettings<S extends BaseSettings, K extends string, F exten
     );
   }
 
-  function withFormats(lang: Lang): Formats & F {
+  function withFormats(lang: Lang, settings: S): Formats & F {
     const shared = makeFormats(lang);
-    return { ...shared, ...(options.formats?.(lang, shared) ?? ({} as F)) };
+    return { ...shared, ...(options.formats?.(lang, shared, settings) ?? ({} as F)) };
   }
 
   function useSettings(): SettingsValue<S, K, F> {

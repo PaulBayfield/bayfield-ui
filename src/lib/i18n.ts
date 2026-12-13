@@ -48,10 +48,10 @@ export function makeFormats(lang: Lang) {
     /** 0.123 → "12.3%". */
     percent: (n: number) => percent.format(n),
     /** "14:30". */
-    time: (t: string | Date) => time.format(new Date(t)),
-    mediumDate: (t: string | Date) => mediumDate.format(new Date(t)),
+    time: (t: string | Date | number) => time.format(new Date(t)),
+    mediumDate: (t: string | Date | number) => mediumDate.format(new Date(t)),
     /** "21 Nov, 14:30". */
-    dateTime: (t: string | Date) => dateTime.format(new Date(t)),
+    dateTime: (t: string | Date | number) => dateTime.format(new Date(t)),
     /** "12 KB", "3.4 MB". */
     bytes(n: number): string {
       let i = 0;
