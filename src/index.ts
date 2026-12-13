@@ -8,7 +8,7 @@ export { UI_STRINGS, type UiStringKey } from "./lib/strings.ts";
 
 // Server, data, session
 export { api, ApiError, SIGNED_OUT_EVENT, type AuthConfig, type Session, type ShellUser, type UpdateStatus } from "./lib/api.ts";
-export { useApi, invalidate, prefetch, useMediaQuery, useFlash, MOBILE_QUERY, type Loaded } from "./lib/hooks.ts";
+export { useApi, invalidate, prefetch, refreshLive, useFetching, useMediaQuery, useFlash, MOBILE_QUERY, type Loaded } from "./lib/hooks.ts";
 export { useAuth } from "./lib/auth.ts";
 export { useUpdateCheck, type UpdateCheck } from "./lib/updates.ts";
 export * from "./lib/prefs.ts";
@@ -16,7 +16,7 @@ export * from "./lib/prefs.ts";
 // Shell
 export { AppShell, type AppShellProps } from "./components/shell/AppShell.tsx";
 export { useShell, type ShellValue } from "./components/shell/context.ts";
-export { Toolbar, AccountMenu } from "./components/shell/Toolbar.tsx";
+export { Toolbar, AccountMenu, RefreshButton } from "./components/shell/Toolbar.tsx";
 export { Sidebar, SidebarNav, SidebarScroll, SidebarGroup, SidebarRow, SidebarSeparator, ResizeHandle, SIDEBAR_DEFAULT_W, SIDEBAR_MAX_W, SIDEBAR_MIN_W } from "./components/shell/Sidebar.tsx";
 export { SearchDialog, normalize, type SearchLookup, type SearchResult, type SearchSource } from "./components/shell/SearchDialog.tsx";
 export { ShortcutList, type AppShortcut } from "./components/shell/shortcuts.tsx";

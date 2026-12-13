@@ -96,6 +96,8 @@ const en = {
   signIn: "Sign in",
   yes: "Yes",
   no: "No",
+  refresh: "Refresh",
+  updatedAt: "Updated {time}",
 };
 
 export type UiStringKey = keyof typeof en;
@@ -195,6 +197,8 @@ const fr: Record<UiStringKey, string> = {
   signIn: "Se connecter",
   yes: "Oui",
   no: "Non",
+  refresh: "Actualiser",
+  updatedAt: "Mis à jour {time}",
 };
 
 export const UI_STRINGS = { en, fr };

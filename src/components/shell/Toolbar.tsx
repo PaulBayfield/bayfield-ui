@@ -1,10 +1,11 @@
 // The top bar, the same in every app: [sidebar toggle when the sidebar is hidden] · title ·
 // [spinner] · spacer · the app's actions · account menu · side panel toggle.
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { refreshLive, useFetching } from "../../lib/hooks.ts";
 import { useUiSettings } from "../../lib/settings.tsx";
 import { Dropdown as Floating } from "../pickers.tsx";
-import { PanelLeft, PanelRight } from "../icons.tsx";
+import { PanelLeft, PanelRight, RefreshCw } from "../icons.tsx";
 import { useShell } from "./context.ts";
 
 export function Toolbar({ title, loading, actions, panel = true, panelBadge }: { title: ReactNode; loading?: boolean; actions?: ReactNode; panel?: boolean; panelBadge?: ReactNode }) {
@@ -69,5 +70,37 @@ export function AccountMenu() {
         </Floating>
       )}
     </div>
+  );
+}
+
+/** Refetches the live data (useApi(path, true)) now; spins while anything loads (a turn at least, when
+ *  clicked). For the toolbar's actions; pair it with an R shortcut calling refreshLive(). */
+export function RefreshButton() {
+  const { t, f } = useUiSettings();
+  const fetching = useFetching();
+  const [clicked, setClicked] = useState(false);
+  const [updated, setUpdated] = useState(() => new Date());
+  useEffect(() => {
+    if (!fetching) setUpdated(new Date());
+  }, [fetching]);
+  useEffect(() => {
+    if (!clicked) return;
+    const timer = window.setTimeout(() => setClicked(false), 700);
+    return () => window.clearTimeout(timer);
+  }, [clicked]);
+  const busy = fetching || clicked;
+  return (
+    <button
+      className={`icon-button refresh-button${busy ? " busy" : ""}`}
+      title={`${t("refresh")} (R) · ${t("updatedAt", { time: f.time(updated) })}`}
+      aria-label={t("refresh")}
+      aria-busy={busy}
+      onClick={() => {
+        setClicked(true);
+        refreshLive();
+      }}
+    >
+      <RefreshCw size={16} />
+    </button>
   );
 }
