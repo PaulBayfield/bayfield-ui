@@ -1,5 +1,5 @@
 // English / French: the shell's strings (strings.ts), merged with each app's own, and the shared
-// date, size and number formats.
+// date, size and number formats (apps add or replace some with createSettings({ formats })).
 
 import { UI_STRINGS, type UiStringKey } from "./strings.ts";
 
@@ -32,12 +32,23 @@ export function makeFormats(lang: Lang) {
   const number = new Intl.NumberFormat(locale);
   const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
   const oneDecimal = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const compact = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 });
+  const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 });
+  const time = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" });
   const units = lang === "fr" ? ["o", "Ko", "Mo", "Go", "To"] : ["B", "KB", "MB", "GB", "TB"];
   const tr = makeT(lang);
 
   return {
     locale,
     number: (n: number) => number.format(n),
+    /** "1.2M". */
+    compact: (n: number) => compact.format(n),
+    /** One decimal at most: "3.4". */
+    decimal: (n: number) => oneDecimal.format(n),
+    /** 0.123 → "12.3%". */
+    percent: (n: number) => percent.format(n),
+    /** "14:30". */
+    time: (t: string | Date) => time.format(new Date(t)),
     mediumDate: (t: string | Date) => mediumDate.format(new Date(t)),
     /** "21 Nov, 14:30". */
     dateTime: (t: string | Date) => dateTime.format(new Date(t)),

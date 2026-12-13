@@ -33,11 +33,11 @@ export const BASE_DEFAULTS: BaseSettings = {
   panel: true,
 };
 
-export interface SettingsValue<S extends BaseSettings, K extends string> {
+export interface SettingsValue<S extends BaseSettings, K extends string, F extends object = object> {
   settings: S;
   update: (patch: Partial<S>) => void;
   t: Translate<K | UiStringKey>;
-  f: Formats;
+  f: Formats & F;
   lang: Lang;
   /** The theme in effect ("system" resolved) is a dark one. */
   dark: boolean;
@@ -54,22 +54,27 @@ export function useUiSettings(): SettingsValue<BaseSettings, UiStringKey> {
 
 const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
-export function createSettings<S extends BaseSettings, K extends string>(options: {
+export function createSettings<S extends BaseSettings, K extends string, F extends object = object>(options: {
   /** localStorage keys are `<app>.settings` and `<app>.themeVars` (index.html's no-flash script reads both). */
   app: string;
   /** The app's own fields' defaults (the base ones can be overridden too). */
   defaults: Omit<S, keyof BaseSettings> & Partial<BaseSettings>;
   /** The app's strings; the shell's are added under them. */
   strings: Strings<K>;
+  /** The app's own formats, added to (or replacing) the shared ones: f.clock(), f.distance()… */
+  formats?: (lang: Lang, shared: Formats) => F;
+  /** Adjusts what was stored before it's used (an older version's keys…). */
+  migrate?: (stored: Record<string, unknown>) => Record<string, unknown>;
 }) {
   const storageKey = `${options.app}.settings`;
   const themeVarsKey = `${options.app}.themeVars`;
   const defaults = { ...BASE_DEFAULTS, ...options.defaults } as S;
-  const Context = createContext<SettingsValue<S, K> | null>(null);
+  const Context = createContext<SettingsValue<S, K, F> | null>(null);
 
   const load = (): S => {
     try {
-      return { ...defaults, ...JSON.parse(localStorage.getItem(storageKey) ?? "{}") };
+      const stored = JSON.parse(localStorage.getItem(storageKey) ?? "{}") as Record<string, unknown>;
+      return { ...defaults, ...(options.migrate ? options.migrate(stored) : stored) };
     } catch {
       return defaults;
     }
@@ -129,7 +134,7 @@ export function createSettings<S extends BaseSettings, K extends string>(options
       };
     }, [customVars]);
 
-    const value = useMemo<SettingsValue<S, K>>(() => {
+    const value = useMemo<SettingsValue<S, K, F>>(() => {
       const lang = resolveLang(settings.language);
       document.documentElement.lang = lang;
       return {
@@ -141,7 +146,7 @@ export function createSettings<S extends BaseSettings, K extends string>(options
             return next;
           }),
         t: makeT(lang, options.strings),
-        f: makeFormats(lang),
+        f: withFormats(lang),
         lang,
         dark,
       };
@@ -154,7 +159,12 @@ export function createSettings<S extends BaseSettings, K extends string>(options
     );
   }
 
-  function useSettings(): SettingsValue<S, K> {
+  function withFormats(lang: Lang): Formats & F {
+    const shared = makeFormats(lang);
+    return { ...shared, ...(options.formats?.(lang, shared) ?? ({} as F)) };
+  }
+
+  function useSettings(): SettingsValue<S, K, F> {
     const value = useContext(Context);
     if (!value) throw new Error("useSettings outside SettingsProvider");
     return value;
