@@ -8,6 +8,7 @@ import { MOBILE_QUERY, useMediaQuery } from "../../lib/hooks.ts";
 import { usePrefsSync, type SharedPrefs } from "../../lib/prefs.ts";
 import { useUiSettings } from "../../lib/settings.tsx";
 import { useUpdateCheck } from "../../lib/updates.ts";
+import { ErrorBoundary } from "../ErrorBoundary.tsx";
 import { SettingsDialog, type SettingsGroup } from "../settings/SettingsDialog.tsx";
 import { ShellContext, type ShellValue } from "./context.ts";
 import { SearchDialog, type SearchLookup, type SearchSource } from "./SearchDialog.tsx";
@@ -88,7 +89,7 @@ function settingsFromUrl(): string | null {
 }
 
 export function AppShell(props: AppShellProps) {
-  const { settings, update } = useUiSettings();
+  const { settings, update, t } = useUiSettings();
   // Shared with the other bayfield.dev apps (prefs.bayfield.dev): the base here, the rest the app's.
   usePrefsSync(
     { theme: settings.theme, customThemes: settings.customThemes, customTheme: settings.customTheme, language: settings.language, ...props.prefs?.values },
@@ -224,7 +225,11 @@ export function AppShell(props: AppShellProps) {
         <main className="main">
           <Toolbar title={props.title} loading={props.loading} actions={props.actions} panel={hasPanel} panelBadge={props.panelBadge} windowControls={props.windowControls} />
           {props.subbar}
-          <div className={props.contentClassName ? `content ${props.contentClassName}` : "content"}>{props.children}</div>
+          <div className={props.contentClassName ? `content ${props.contentClassName}` : "content"}>
+            <ErrorBoundary key={JSON.stringify(props.location ?? null)} message={t("pageFailed")} retry={t("retry")}>
+              {props.children}
+            </ErrorBoundary>
+          </div>
         </main>
         {panelVisible && (
           <>
