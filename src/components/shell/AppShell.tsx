@@ -59,6 +59,8 @@ export interface AppShellProps {
   onEscape?: () => boolean;
   /** On phones, the side panel opens whenever this changes to a truthy value (going to a page that lives in it). */
   openPanelOn?: unknown;
+  /** Shown between the toolbar and the page, outside its scrolling area (tabs). */
+  subbar?: ReactNode;
   /** Class names added to the page's container (<div className="content">). */
   contentClassName?: string;
 
@@ -221,6 +223,7 @@ export function AppShell(props: AppShellProps) {
         )}
         <main className="main">
           <Toolbar title={props.title} loading={props.loading} actions={props.actions} panel={hasPanel} panelBadge={props.panelBadge} windowControls={props.windowControls} />
+          {props.subbar}
           <div className={props.contentClassName ? `content ${props.contentClassName}` : "content"}>{props.children}</div>
         </main>
         {panelVisible && (
