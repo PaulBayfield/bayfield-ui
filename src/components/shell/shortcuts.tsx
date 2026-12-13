@@ -9,9 +9,11 @@ export interface AppShortcut {
   keys: string[];
   /** Already translated. */
   label: string;
-  /** A single key (no modifier) that runs `run`, e.g. "n". Without it the shortcut is only listed. */
+  /** A single key (no modifier) that runs `run`: "n", "arrowleft"… Without it the shortcut is only listed. */
   key?: string;
   run?: () => void;
+  /** false: listed, but the key does nothing now (not on the right page…). */
+  enabled?: boolean;
 }
 
 /** Shown before the app's own shortcuts. */

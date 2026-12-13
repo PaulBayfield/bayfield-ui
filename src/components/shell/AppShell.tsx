@@ -5,12 +5,12 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { ShellUser } from "../../lib/api.ts";
 import { MOBILE_QUERY, useMediaQuery } from "../../lib/hooks.ts";
-import { usePrefsSync } from "../../lib/prefs.ts";
+import { usePrefsSync, type SharedPrefs } from "../../lib/prefs.ts";
 import { useUiSettings } from "../../lib/settings.tsx";
 import { useUpdateCheck } from "../../lib/updates.ts";
 import { SettingsDialog, type SettingsGroup } from "../settings/SettingsDialog.tsx";
 import { ShellContext, type ShellValue } from "./context.ts";
-import { SearchDialog, type SearchSource } from "./SearchDialog.tsx";
+import { SearchDialog, type SearchLookup, type SearchSource } from "./SearchDialog.tsx";
 import type { AppShortcut } from "./shortcuts.tsx";
 import { Sidebar } from "./Sidebar.tsx";
 import { Toolbar } from "./Toolbar.tsx";
@@ -41,6 +41,8 @@ export interface AppShellProps {
 
   /** The app's results in the search palette (Ctrl+K). */
   search: SearchSource;
+  /** Results fetched from the server as you type (addresses…). */
+  searchLookup?: SearchLookup;
   searchPlaceholder?: string;
 
   /** Settings pages, in groups. */
@@ -48,6 +50,17 @@ export interface AppShellProps {
 
   /** The app's own shortcuts, listed between the shared ones; those with `key` and `run` are handled. */
   shortcuts?: AppShortcut[];
+
+  /** More prefs shared through prefs.bayfield.dev than theme and language: their values here, and
+   *  what to do when another app changes them (theme, custom themes and language are always synced). */
+  prefs?: { values: Partial<SharedPrefs>; apply: (patch: Partial<SharedPrefs>) => void };
+
+  /** Esc, before the shell's own handling: return true when the app used it (cleared a selection…). */
+  onEscape?: () => boolean;
+  /** On phones, the side panel opens whenever this changes to a truthy value (going to a page that lives in it). */
+  openPanelOn?: unknown;
+  /** Class names added to the page's container (<div className="content">). */
+  contentClassName?: string;
 
   /** Changes when the user navigates: closes the drawer on phones. */
   location?: unknown;
@@ -71,8 +84,15 @@ function settingsFromUrl(): string | null {
 
 export function AppShell(props: AppShellProps) {
   const { settings, update } = useUiSettings();
-  // Shared with the other bayfield.dev apps (prefs.bayfield.dev).
-  usePrefsSync({ theme: settings.theme, customThemes: settings.customThemes, customTheme: settings.customTheme, language: settings.language }, update);
+  // Shared with the other bayfield.dev apps (prefs.bayfield.dev): the base here, the rest the app's.
+  usePrefsSync(
+    { theme: settings.theme, customThemes: settings.customThemes, customTheme: settings.customTheme, language: settings.language, ...props.prefs?.values },
+    ({ theme, customThemes, customTheme, language, ...rest }) => {
+      const base = Object.fromEntries(Object.entries({ theme, customThemes, customTheme, language }).filter(([, v]) => v !== undefined));
+      if (Object.keys(base).length) update(base);
+      if (Object.keys(rest).length) props.prefs?.apply(rest);
+    },
+  );
   const mobile = useMediaQuery(MOBILE_QUERY);
   const updates = useUpdateCheck();
   const [drawer, setDrawer] = useState(false);
@@ -85,6 +105,9 @@ export function AppShell(props: AppShellProps) {
 
   // Close the drawer when navigating on phones.
   useEffect(() => setDrawer(false), [props.location]);
+  useEffect(() => {
+    if (props.openPanelOn) setMobilePanel(true);
+  }, [props.openPanelOn]);
 
   const firstPage = props.settings[0]?.items[0]?.id ?? "";
   const sidebarVisible = mobile ? drawer : settings.sidebar;
@@ -141,6 +164,7 @@ export function AppShell(props: AppShellProps) {
         return;
       }
       if (k === "escape" && !settingsPage && !searchOpen && !document.querySelector(OPEN_LAYER)) {
+        if (props.onEscape?.()) return;
         if (mobile && (drawer || mobilePanel)) {
           setDrawer(false);
           setMobilePanel(false);
@@ -156,7 +180,7 @@ export function AppShell(props: AppShellProps) {
       else if (k === "/") setSearchOpen(true);
       else if (k === "." && hasPanel) togglePanel();
       else {
-        const own = shortcuts.find((s) => s.key && s.run && s.key.toLowerCase() === k);
+        const own = shortcuts.find((s) => s.key && s.run && s.enabled !== false && s.key.toLowerCase() === k);
         if (!own) return;
         own.run!();
       }
@@ -179,7 +203,7 @@ export function AppShell(props: AppShellProps) {
         )}
         <main className="main">
           <Toolbar title={props.title} loading={props.loading} actions={props.actions} panel={hasPanel} panelBadge={props.panelBadge} />
-          <div className="content">{props.children}</div>
+          <div className={props.contentClassName ? `content ${props.contentClassName}` : "content"}>{props.children}</div>
         </main>
         {panelVisible && (
           <>
@@ -192,6 +216,7 @@ export function AppShell(props: AppShellProps) {
       {searchOpen && (
         <SearchDialog
           source={props.search}
+          lookup={props.searchLookup}
           placeholder={props.searchPlaceholder}
           settingsPages={settingsPages}
           openSettings={(page) => setSettingsPage(page)}
