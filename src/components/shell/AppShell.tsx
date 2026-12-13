@@ -168,8 +168,11 @@ export function AppShell(props: AppShellProps) {
         if (mobile && (drawer || mobilePanel)) {
           setDrawer(false);
           setMobilePanel(false);
+        } else if (panelFocus && (!inField || target.closest(".panel"))) {
+          // Typing in the item open in the panel: Esc closes it (cancels the edit) at once.
+          onPanelDismiss?.();
         } else if (inField) target.blur();
-        else if (panelFocus) onPanelDismiss?.();
+
         return;
       }
 
