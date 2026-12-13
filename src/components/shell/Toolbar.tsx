@@ -7,7 +7,7 @@ import { Dropdown as Floating } from "../pickers.tsx";
 import { PanelLeft, PanelRight } from "../icons.tsx";
 import { useShell } from "./context.ts";
 
-export function Toolbar({ title, loading, actions, panel = true }: { title: ReactNode; loading?: boolean; actions?: ReactNode; panel?: boolean }) {
+export function Toolbar({ title, loading, actions, panel = true, panelBadge }: { title: ReactNode; loading?: boolean; actions?: ReactNode; panel?: boolean; panelBadge?: ReactNode }) {
   const { t } = useUiSettings();
   const { sidebarVisible, toggleSidebar, panelVisible, togglePanel } = useShell();
   return (
@@ -32,6 +32,7 @@ export function Toolbar({ title, loading, actions, panel = true }: { title: Reac
           onClick={togglePanel}
         >
           <PanelRight />
+          {panelBadge && !panelVisible && <span className="panel-toggle-count">{panelBadge}</span>}
         </button>
       )}
     </header>

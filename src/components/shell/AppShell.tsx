@@ -33,6 +33,8 @@ export interface AppShellProps {
 
   /** The side panel (an <aside className="panel">), rendered while it's visible. None: no toggle. */
   panel?: ReactNode;
+  /** On the panel toggle while the panel is hidden (a count of running jobs…). */
+  panelBadge?: ReactNode;
   /** An item is open in the panel: it shows even when hidden; toggling or Esc calls onPanelDismiss. */
   panelFocus?: boolean;
   onPanelDismiss?: () => void;
@@ -142,7 +144,8 @@ export function AppShell(props: AppShellProps) {
         if (mobile && (drawer || mobilePanel)) {
           setDrawer(false);
           setMobilePanel(false);
-        } else if (panelFocus && !inField) onPanelDismiss?.();
+        } else if (inField) target.blur();
+        else if (panelFocus) onPanelDismiss?.();
         return;
       }
 
@@ -175,10 +178,15 @@ export function AppShell(props: AppShellProps) {
           </>
         )}
         <main className="main">
-          <Toolbar title={props.title} loading={props.loading} actions={props.actions} panel={hasPanel} />
+          <Toolbar title={props.title} loading={props.loading} actions={props.actions} panel={hasPanel} panelBadge={props.panelBadge} />
           <div className="content">{props.children}</div>
         </main>
-        {panelVisible && props.panel}
+        {panelVisible && (
+          <>
+            {mobile && mobilePanel && <div className="sidebar-backdrop" onClick={() => setMobilePanel(false)} />}
+            {props.panel}
+          </>
+        )}
         {mobile && !panelVisible && props.fab}
       </div>
       {searchOpen && (

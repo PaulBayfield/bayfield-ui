@@ -1379,6 +1379,24 @@ input:disabled {
   font-weight: 600;
   color: var(--text-muted);
 }
+/* A count on the panel toggle while the panel is hidden (AppShell panelBadge). */
+.panel-toggle {
+  position: relative;
+}
+.panel-toggle-count {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 15px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
 .panel-toggle.active {
   background: var(--active);
   color: var(--text);
