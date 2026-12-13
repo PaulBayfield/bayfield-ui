@@ -75,8 +75,8 @@ export function makeFormats(lang: Lang) {
       if (s < 86_400) return `${Math.round(s / 3600)}h`;
       return `${Math.round(s / 86_400)}${lang === "fr" ? "j" : "d"}`;
     },
-    /** "5 min ago", "3 days ago", then the date. */
-    relative(t: string | Date): string {
+    /** "5 min ago", "3 days ago", then the date. A number is a timestamp (ms). */
+    relative(t: string | Date | number): string {
       const diff = (Date.now() - new Date(t).getTime()) / 1000;
       if (diff < 60) return tr("justNow");
       if (diff < 3600) return tr("minutesAgo", { n: Math.floor(diff / 60) });
