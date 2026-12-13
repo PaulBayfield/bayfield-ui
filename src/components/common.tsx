@@ -169,3 +169,35 @@ export function CopyButton({ text, className = "icon-button small", label }: { t
 export function Spinner() {
   return <span className="spinner" aria-hidden="true" />;
 }
+
+/** Asks for one short line of text (a name). */
+export function PromptDialog({ title, label, initial = "", action, maxLength = 60, onSubmit, onClose }: { title: string; label: string; initial?: string; action: string; maxLength?: number; onSubmit: (value: string) => void; onClose: () => void }) {
+  const { t } = useSettings();
+  const [value, setValue] = useState(initial);
+  return (
+    <Dialog title={title} onClose={onClose}>
+      <form
+        className="dialog-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!value.trim()) return;
+          onSubmit(value.trim());
+          onClose();
+        }}
+      >
+        <label className="field">
+          {label}
+          <input className="text-field" value={value} onChange={(e) => setValue(e.target.value)} autoFocus maxLength={maxLength} />
+        </label>
+        <div className="dialog-actions">
+          <button type="button" className="text-button" onClick={onClose}>
+            {t("cancel")}
+          </button>
+          <button className="primary-button" disabled={!value.trim()}>
+            {action}
+          </button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
