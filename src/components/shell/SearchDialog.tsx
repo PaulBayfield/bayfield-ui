@@ -19,7 +19,11 @@ export interface SearchResult {
 /** Accents and case ignored. */
 export const normalize = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-export type SearchSource = (query: string, keep: (text: string) => boolean) => SearchResult[];
+/**
+ * The app's results. `query`: normalized (accents and case dropped, trimmed); `keep(text)`: whether a
+ * text matches it (always, while nothing is typed); `raw`: what was typed, as typed (a pasted link…).
+ */
+export type SearchSource = (query: string, keep: (text: string) => boolean, raw: string) => SearchResult[];
 
 export function SearchDialog({
   source,
@@ -49,14 +53,14 @@ export function SearchDialog({
         r.run();
       },
     });
-    const out = source(q, keep).map(close);
+    const out = source(q, keep, query).map(close);
     if (q) {
       for (const s of settingsPages.filter((s) => keep(s.label))) {
         out.push(close({ key: `settings:${s.id}`, section: t("settings"), title: s.label, icon: <Gear size={16} />, run: () => openSettings(s.id) }));
       }
     }
     return out;
-  }, [q, source, settingsPages, openSettings, onClose, t]);
+  }, [q, query, source, settingsPages, openSettings, onClose, t]);
 
   useEffect(() => setActive(0), [q]);
   useEffect(() => {
