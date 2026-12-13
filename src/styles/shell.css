@@ -465,6 +465,18 @@ input:disabled {
   flex: none;
   text-transform: uppercase;
 }
+.avatar-button {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.avatar-button:focus-visible {
+  outline-offset: 2px;
+}
+img.avatar {
+  object-fit: cover;
+  background: var(--bg-input);
+}
 
 /* ---------- Sign-in ---------- */
 

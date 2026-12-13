@@ -73,6 +73,8 @@ export interface ShellUser {
   name: string;
   email: string | null;
   role?: string;
+  /** A picture for the account menu. */
+  avatar?: string | null;
 }
 
 /** GET /auth/config: how to sign in. */

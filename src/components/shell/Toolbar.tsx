@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { refreshLive, useFetching } from "../../lib/hooks.ts";
 import { useUiSettings } from "../../lib/settings.tsx";
 import { Dropdown as Floating } from "../pickers.tsx";
+import { Avatar } from "../common.tsx";
 import { PanelLeft, PanelRight, RefreshCw } from "../icons.tsx";
 import { useShell } from "./context.ts";
 
@@ -80,8 +81,8 @@ export function AccountMenu() {
     ) : null;
   return (
     <div className="menu-anchor">
-      <button ref={anchor} className="avatar" title={user.email ?? user.id} aria-haspopup="menu" onClick={() => setOpen(!open)}>
-        {(user.name.trim()[0] ?? "?").toUpperCase()}
+      <button ref={anchor} className="avatar-button" title={user.email ?? user.id} aria-haspopup="menu" aria-label={user.name || user.id} onClick={() => setOpen(!open)}>
+        <Avatar name={user.name || user.id} src={user.avatar} />
       </button>
       {open && (
         <Floating anchor={anchor} onClose={() => setOpen(false)} className="menu-floating">

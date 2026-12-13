@@ -136,9 +136,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function Avatar({ name, size }: { name: string; size?: number }) {
+/** A picture when there is one (and it loads), else the name's first letter. */
+export function Avatar({ name, src, size }: { name: string; src?: string | null; size?: number }) {
+  const [broken, setBroken] = useState(false);
+  const style = size ? { width: size, height: size, fontSize: size * 0.42 } : undefined;
+  if (src && !broken) return <img className="avatar" src={src} alt="" style={style} onError={() => setBroken(true)} />;
   return (
-    <span className="avatar" style={size ? { width: size, height: size, fontSize: size * 0.42 } : undefined} aria-hidden="true">
+    <span className="avatar" style={style} aria-hidden="true">
       {(name.trim()[0] ?? "?").toUpperCase()}
     </span>
   );
