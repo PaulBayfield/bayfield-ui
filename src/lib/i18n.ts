@@ -17,10 +17,15 @@ export function resolveLang(setting: "auto" | Lang): Lang {
   return navigator.language.toLowerCase().startsWith("fr") ? "fr" : "en";
 }
 
-/** `t("key", { name })`: the app's strings first, then the shell's. "{name}" placeholders are filled in. */
+/** `t("key", { name })`: the app's strings first, then the shell's. "{name}" placeholders are filled in, "{n|one|many}" by the number. */
 export function makeT<K extends string>(lang: Lang, app?: Strings<K>): Translate<K | UiStringKey> {
   const strings: Record<string, string> = { ...UI_STRINGS[lang], ...app?.[lang] };
-  return (key, vars) => (strings[key] ?? key).replace(/\{(\w+)\}/g, (_, name: string) => String(vars?.[name] ?? `{${name}}`));
+  // "{n|recipe|recipes}": the singular or the plural by the number (in French, 0 and 1 are singular).
+  const one = (n: number) => (lang === "fr" ? Math.abs(n) < 2 : n === 1);
+  return (key, vars) =>
+    (strings[key] ?? key)
+      .replace(/\{(\w+)\|([^|}]*)\|([^}]*)\}/g, (_, name: string, singular: string, plural: string) => (one(Number(vars?.[name])) ? singular : plural))
+      .replace(/\{(\w+)\}/g, (_, name: string) => String(vars?.[name] ?? `{${name}}`));
 }
 
 export type Formats = ReturnType<typeof makeFormats>;
