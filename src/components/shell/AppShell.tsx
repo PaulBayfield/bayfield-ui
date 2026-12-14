@@ -82,6 +82,7 @@ export interface AppShellProps {
 }
 
 const OPEN_LAYER = ".dialog-backdrop, .picker";
+const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 
 /** Settings opened from a link (?settings=page), dropped from the address once read. */
 function settingsFromUrl(): string | null {
@@ -163,6 +164,10 @@ export function AppShell(props: AppShellProps) {
   // The same keys in every app.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Keys a page already used (an editor's Ctrl+K on a selection makes a link).
+      if (e.defaultPrevented || e.isComposing) return;
+      // Only Cmd on a Mac: elsewhere `metaKey` is the Windows key, and Win+. (the emoji panel) isn't ours.
+      if (!isMac && e.metaKey) return;
       const target = e.target as HTMLElement;
       const inField = !!target.closest?.("input, textarea, select, [contenteditable]");
       const ctrl = e.ctrlKey || e.metaKey;
