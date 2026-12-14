@@ -1369,6 +1369,12 @@ img.avatar {
   color: var(--text-muted);
   padding: 2px 8px 6px;
 }
+/* On phones the range controls drop Today: the range menu offers it. */
+@media (max-width: 760px) {
+  .range-today {
+    display: none;
+  }
+}
 /* A menu inside a floating layer: the menu draws the surface. */
 .picker.menu-floating {
   border: 0;

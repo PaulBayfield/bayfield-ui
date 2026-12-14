@@ -13,6 +13,8 @@ export { useApi, invalidate, prefetch, refreshLive, setLiveInterval, useFetching
 export { useAuth } from "./lib/auth.ts";
 export { useUpdateCheck, type UpdateCheck } from "./lib/updates.ts";
 export * from "./lib/prefs.ts";
+export * from "./lib/dates.ts";
+export { RANGES, rangeParams, rangeDays, shiftRange, rangeLabel, previousRange, type RangeQuery, type RangeUser, type Query } from "./lib/range.ts";
 
 // Shell
 export { AppShell, type AppShellProps, type FocusMode } from "./components/shell/AppShell.tsx";
@@ -33,5 +35,7 @@ export { AboutPage, ShortcutsPage } from "./components/settings/AboutPage.tsx";
 // Components
 export { Dropdown, Dialog, ConfirmDialog, ToastProvider, useToast, type ToastAction, Avatar, CopyButton, Spinner, PromptDialog } from "./components/common.tsx";
 export { ErrorBoundary } from "./components/ErrorBoundary.tsx";
+export { MonthGrid, type DayRange, type MonthGridProps } from "./components/MonthGrid.tsx";
+export { RangeControls, useRangeShortcuts, type RangeControlsProps } from "./components/RangeControls.tsx";
 export { Dropdown as Floating } from "./components/pickers.tsx";
 export * from "./components/icons.tsx";
