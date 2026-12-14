@@ -7,8 +7,9 @@ import { invalidate, useApi } from "./hooks.ts";
 
 const PATH = "/app/updates";
 
-export function useUpdateCheck() {
-  const loaded = useApi<UpdateStatus>(PATH);
+/** `enabled` false: the app checks for updates its own way (a desktop app's installer). */
+export function useUpdateCheck(enabled = true) {
+  const loaded = useApi<UpdateStatus>(enabled ? PATH : null);
   const [checking, setChecking] = useState(false);
   const [checkError, setCheckError] = useState<string | null>(null);
 

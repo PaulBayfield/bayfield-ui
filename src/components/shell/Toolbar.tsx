@@ -10,24 +10,63 @@ import { Avatar } from "../common.tsx";
 import { PanelLeft, PanelRight, RefreshCw } from "../icons.tsx";
 import { useShell } from "./context.ts";
 
-export function Toolbar({ title, loading, actions, panel = true, panelBadge, windowControls }: { title: ReactNode; loading?: boolean; actions?: ReactNode; panel?: boolean; panelBadge?: ReactNode; windowControls?: ReactNode }) {
+export function Toolbar({
+  title,
+  lead,
+  loading,
+  actions,
+  panel = true,
+  panelBadge,
+  windowControls,
+  focusBar,
+}: {
+  title: ReactNode;
+  lead?: ReactNode;
+  loading?: boolean;
+  actions?: ReactNode;
+  panel?: boolean;
+  panelBadge?: ReactNode;
+  windowControls?: ReactNode;
+  /** Focus mode: the toolbar holds only this (the way out), and the window buttons. */
+  focusBar?: ReactNode;
+}) {
   const { t } = useUiSettings();
-  const { sidebarVisible, toggleSidebar, panelVisible, togglePanel, setToolbarSlot } = useShell();
+  const { sidebarVisible, toggleSidebar, panelVisible, togglePanel, setToolbarSlot, setToolbarWidth } = useShell();
+  // Its own width, not the window's: the sidebar and a docked panel take their share.
+  const header = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = header.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => setToolbarWidth(Math.round(entry.contentRect.width)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [setToolbarWidth, focusBar === undefined]);
   // Stable, so React doesn't detach and attach them at every render.
   const statusRef = useCallback((el: HTMLElement | null) => setToolbarSlot("status", el), [setToolbarSlot]);
   const actionsRef = useCallback((el: HTMLElement | null) => setToolbarSlot("actions", el), [setToolbarSlot]);
   const titleRef = useCallback((el: HTMLElement | null) => setToolbarSlot("title", el), [setToolbarSlot]);
+  if (focusBar !== undefined)
+    return (
+      <header ref={header} className="toolbar focus" data-tauri-drag-region>
+        <div className="toolbar-spacer" data-tauri-drag-region />
+        {focusBar}
+        {windowControls && !(panel && panelVisible) && windowControls}
+      </header>
+    );
+  // A title that isn't text (breadcrumbs with links) isn't a heading.
+  const Title = title !== null && typeof title === "object" ? "div" : "h1";
   return (
-    <header className="toolbar" data-tauri-drag-region>
+    <header ref={header} className="toolbar" data-tauri-drag-region>
       {!sidebarVisible && (
         <button className="icon-button" title={`${t("toggleSidebar")} (Ctrl+B)`} aria-label={t("toggleSidebar")} onClick={toggleSidebar}>
           <PanelLeft />
         </button>
       )}
-      <h1 className="toolbar-title" data-tauri-drag-region>
+      {lead}
+      <Title className="toolbar-title" data-tauri-drag-region>
         {title}
         <span ref={titleRef} style={{ display: "contents" }} />
-      </h1>
+      </Title>
       {loading && <span className="spinner" aria-label={t("loading")} />}
       <span ref={statusRef} style={{ display: "contents" }} />
       <div className="toolbar-spacer" data-tauri-drag-region />

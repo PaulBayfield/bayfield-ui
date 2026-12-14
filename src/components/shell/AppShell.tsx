@@ -25,8 +25,10 @@ export interface AppShellProps {
   /** The build's version (__APP_VERSION__); the server's answer replaces it once known. */
   version: string;
 
-  /** Toolbar title. */
+  /** Toolbar title: text, or a node (breadcrumbs). */
   title: ReactNode;
+  /** In the toolbar before the title (back and forward buttons). */
+  lead?: ReactNode;
   /** Shows the toolbar's spinner. */
   loading?: boolean;
   /** Toolbar buttons, before the account menu (the app's primary action). */
@@ -34,6 +36,8 @@ export interface AppShellProps {
 
   /** The sidebar's content under its top row: <SidebarNav>, <SidebarScroll>… */
   sidebar: ReactNode;
+  /** More buttons in the sidebar's top row, after search (a "New" button). */
+  sidebarTop?: ReactNode;
 
   /** The side panel (an <aside className="panel">), rendered while it's visible. None: no toggle. */
   panel?: ReactNode;
@@ -44,7 +48,10 @@ export interface AppShellProps {
   onPanelDismiss?: () => void;
 
   /** The app's results in the search palette (Ctrl+K). */
-  search: SearchSource;
+  search?: SearchSource;
+  /** The app's own search dialog instead of the palette (filters, its own layout); the shell still
+   *  opens it (Ctrl+K, /, the sidebar's search button). */
+  searchDialog?: (close: () => void) => ReactNode;
   /** Results fetched from the server as you type (addresses…). */
   searchLookup?: SearchLookup;
   searchPlaceholder?: string;
@@ -69,6 +76,17 @@ export interface AppShellProps {
   footer?: ReactNode;
   /** Class names added to the page's container (<div className="content">). */
   contentClassName?: string;
+  /** false: the app checks for updates itself (the server has no /api/app/updates). */
+  updateCheck?: boolean;
+  /** Class names added to the whole app (<div className="app">). */
+  className?: string;
+  /** Narrower than this media query (e.g. "(min-width: 1100px)"), the side panel slides over the page
+   *  instead of sitting beside it, and opens on demand. None: only on phones. */
+  panelDock?: string;
+  /** Focus mode: only the page is left. The sidebar and subbar are hidden, the toolbar holds only `bar`;
+   *  showing the sidebar or Esc calls `exit`. The panel shows only while `panel` is true, and its key
+   *  calls `togglePanel` (a table of contents kept beside the page). */
+  focus?: FocusMode;
 
   /** Changes when the user navigates: closes the drawer on phones. */
   location?: unknown;
@@ -79,6 +97,13 @@ export interface AppShellProps {
   fab?: ReactNode;
 
   children: ReactNode;
+}
+
+export interface FocusMode {
+  bar: ReactNode;
+  exit: () => void;
+  panel?: boolean;
+  togglePanel?: () => void;
 }
 
 const OPEN_LAYER = ".dialog-backdrop, .picker";
@@ -106,21 +131,24 @@ export function AppShell(props: AppShellProps) {
     },
   );
   const mobile = useMediaQuery(MOBILE_QUERY);
-  const updates = useUpdateCheck();
+  const docked = useMediaQuery(props.panelDock ?? "all");
+  const updates = useUpdateCheck(props.updateCheck !== false);
   const [drawer, setDrawer] = useState(false);
-  const [mobilePanel, setMobilePanel] = useState(false);
+  /** The panel over the page (phones, narrow windows): opened on demand, not from the saved setting. */
+  const [overlayPanel, setOverlayPanel] = useState(false);
+  const [toolbarWidth, setToolbarWidth] = useState(0);
   const [searchOpen, setSearchOpen] = useState(false);
   const [settingsPage, setSettingsPage] = useState<string | null>(settingsFromUrl);
   const [toolbarSlots, setToolbarSlots] = useState<ShellValue["toolbarSlots"]>({ title: null, status: null, actions: null });
   const setToolbarSlot = useCallback((slot: "title" | "status" | "actions", el: HTMLElement | null) => setToolbarSlots((s) => (s[slot] === el ? s : { ...s, [slot]: el })), []);
 
-  const { panelFocus = false, onPanelDismiss, shortcuts = [] } = props;
+  const { panelFocus = false, onPanelDismiss, shortcuts = [], focus } = props;
   const hasPanel = props.panel !== undefined;
 
   // Close the drawer when navigating on phones.
   useEffect(() => setDrawer(false), [props.location]);
   useEffect(() => {
-    if (props.openPanelOn) setMobilePanel(true);
+    if (props.openPanelOn) setOverlayPanel(true);
   }, [props.openPanelOn]);
 
   const firstPage = props.settings[0]?.items[0]?.id ?? "";
@@ -132,13 +160,30 @@ export function AppShell(props: AppShellProps) {
       item.run();
     } else setSettingsPage(page);
   };
-  const sidebarVisible = mobile ? drawer : settings.sidebar;
-  const panelVisible = hasPanel && (mobile ? mobilePanel || panelFocus : settings.panel || panelFocus);
-  const toggleSidebar = () => (mobile ? setDrawer((d) => !d) : update({ sidebar: !settings.sidebar }));
+  const overlaid = mobile || !docked;
+  const sidebarVisible = !focus && (mobile ? drawer : settings.sidebar);
+  const panelVisible = hasPanel && (focus ? !!focus.panel : overlaid ? overlayPanel || panelFocus : settings.panel || panelFocus);
+  const toggleSidebar = () => {
+    // Showing the sidebar leaves focus mode (and shows it, if it was hidden before).
+    if (focus) {
+      focus.exit();
+      if (mobile ? drawer : settings.sidebar) return;
+    }
+    if (mobile) setDrawer((d) => !d);
+    else update({ sidebar: !settings.sidebar });
+  };
+  const openPanel = () => (overlaid ? setOverlayPanel(true) : update({ panel: true }));
+  const closePanel = () => {
+    if (focus) return focus.panel && focus.togglePanel?.();
+    if (panelFocus) onPanelDismiss?.();
+    if (overlaid) setOverlayPanel(false);
+    else update({ panel: false });
+  };
   const togglePanel = () => {
     if (!hasPanel) return;
+    if (focus) return focus.togglePanel?.();
     if (panelFocus) onPanelDismiss?.();
-    if (mobile) setMobilePanel((p) => !p);
+    if (overlaid) setOverlayPanel((p) => !p);
     else update({ panel: !panelVisible });
   };
   const version = updates.status?.current && updates.status.current !== "dev" ? updates.status.current : props.version;
@@ -152,6 +197,12 @@ export function AppShell(props: AppShellProps) {
     toggleSidebar,
     panelVisible,
     togglePanel,
+    openPanel,
+    closePanel,
+    panelOverlaid: overlaid && panelVisible,
+    toolbarWidth,
+    setToolbarWidth,
+    focus: !!focus,
     openSearch: () => setSearchOpen(true),
     openSettings: (page) => openSettings(page ?? firstPage),
     closeSettings: () => setSettingsPage(null),
@@ -195,9 +246,11 @@ export function AppShell(props: AppShellProps) {
       }
       if (k === "escape" && !settingsPage && !searchOpen && !document.querySelector(OPEN_LAYER)) {
         if (props.onEscape?.()) return;
-        if (mobile && (drawer || mobilePanel)) {
-          setDrawer(false);
-          setMobilePanel(false);
+        if (mobile && drawer) setDrawer(false);
+        else if (overlaid && overlayPanel && !focus) setOverlayPanel(false);
+        else if (focus) {
+          if (focus.panel && overlaid) focus.togglePanel?.();
+          else focus.exit();
         } else if (panelFocus && (!inField || target.closest(".panel"))) {
           // Typing in the item open in the panel: Esc closes it (cancels the edit) at once.
           onPanelDismiss?.();
@@ -226,16 +279,25 @@ export function AppShell(props: AppShellProps) {
 
   return (
     <ShellContext.Provider value={value}>
-      <div className="app">
+      <div className={`app${focus ? " focus-mode" : ""}${overlaid && !mobile && panelVisible ? " panel-overlaid" : ""}${props.className ? ` ${props.className}` : ""}`}>
         {sidebarVisible && (
           <>
             {mobile && <div className="sidebar-backdrop" onClick={() => setDrawer(false)} />}
-            <Sidebar>{props.sidebar}</Sidebar>
+            <Sidebar top={props.sidebarTop}>{props.sidebar}</Sidebar>
           </>
         )}
         <main className="main">
-          <Toolbar title={props.title} loading={props.loading} actions={props.actions} panel={hasPanel} panelBadge={props.panelBadge} windowControls={props.windowControls} />
-          {props.subbar}
+          <Toolbar
+            title={props.title}
+            lead={props.lead}
+            loading={props.loading}
+            actions={props.actions}
+            panel={hasPanel}
+            panelBadge={props.panelBadge}
+            windowControls={props.windowControls}
+            focusBar={focus ? focus.bar : undefined}
+          />
+          {!focus && props.subbar}
           <div className={props.contentClassName ? `content ${props.contentClassName}` : "content"}>
             <ErrorBoundary key={JSON.stringify(props.location ?? null)} message={t("pageFailed")} retry={t("retry")}>
               {props.children}
@@ -245,15 +307,16 @@ export function AppShell(props: AppShellProps) {
         </main>
         {panelVisible && (
           <>
-            {mobile && mobilePanel && <div className="sidebar-backdrop" onClick={() => setMobilePanel(false)} />}
+            {overlaid && <div className={mobile ? "sidebar-backdrop" : "panel-backdrop"} onClick={closePanel} />}
             {props.panel}
           </>
         )}
         {mobile && !panelVisible && props.fab}
       </div>
-      {searchOpen && (
+      {searchOpen && props.searchDialog?.(() => setSearchOpen(false))}
+      {searchOpen && !props.searchDialog && (
         <SearchDialog
-          source={props.search}
+          source={props.search ?? (() => [])}
           lookup={props.searchLookup}
           placeholder={props.searchPlaceholder}
           settingsPages={settingsPages}

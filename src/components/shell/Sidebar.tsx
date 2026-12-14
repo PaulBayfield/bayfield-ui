@@ -10,7 +10,8 @@ export const SIDEBAR_MIN_W = 200;
 export const SIDEBAR_MAX_W = 480;
 export const SIDEBAR_DEFAULT_W = 248;
 
-export function Sidebar({ children }: { children: ReactNode }) {
+/** `top`: more buttons after search in the top row (a "New" button). */
+export function Sidebar({ top, children }: { top?: ReactNode; children: ReactNode }) {
   const { t, settings } = useUiSettings();
   const { toggleSidebar, openSearch } = useShell();
   return (
@@ -24,6 +25,7 @@ export function Sidebar({ children }: { children: ReactNode }) {
         <button className="icon-button" title={`${t("search")} (Ctrl+K)`} aria-label={t("search")} onClick={openSearch}>
           <Search />
         </button>
+        {top}
       </div>
       {children}
     </aside>

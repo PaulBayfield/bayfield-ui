@@ -13,6 +13,16 @@ export interface ShellValue {
   toggleSidebar: () => void;
   panelVisible: boolean;
   togglePanel: () => void;
+  /** Shows the side panel (docked, or over the page where it doesn't fit). */
+  openPanel: () => void;
+  closePanel: () => void;
+  /** The panel covers the page (phones, and windows narrower than the app's panelDock). */
+  panelOverlaid: boolean;
+  /** The toolbar's width, for apps that fold their toolbar buttons into a menu when it's narrow. */
+  toolbarWidth: number;
+  setToolbarWidth: (width: number) => void;
+  /** Focus mode is on (AppShell's focus). */
+  focus: boolean;
   openSearch: () => void;
   /** Opens Settings on that page (the first one if none). */
   openSettings: (page?: string) => void;
