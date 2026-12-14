@@ -6,6 +6,7 @@ import { ExternalLink } from "../icons.tsx";
 import { useShell } from "../shell/context.ts";
 import { ShortcutList, type AppShortcut } from "../shell/shortcuts.tsx";
 import { PageHeader, Row } from "./parts.tsx";
+import { externalClick } from "../../lib/links.ts";
 
 export function AboutPage({ appName, description, repo, children }: {
   appName: string;
@@ -50,7 +51,7 @@ export function AboutPage({ appName, description, repo, children }: {
           }
         >
           {latest ? (
-            <a className="primary-button" href={latest.url} target="_blank" rel="noreferrer">
+            <a className="primary-button" href={latest.url} target="_blank" onClick={externalClick} rel="noreferrer">
               {t("whatsNew")}
             </a>
           ) : (
@@ -62,14 +63,14 @@ export function AboutPage({ appName, description, repo, children }: {
           )}
         </Row>
         <Row label={t("allVersions")}>
-          <a className="text-button" href={status?.releasesUrl ?? `https://github.com/${repo}/releases`} target="_blank" rel="noreferrer">
+          <a className="text-button" href={status?.releasesUrl ?? `https://github.com/${repo}/releases`} target="_blank" onClick={externalClick} rel="noreferrer">
             <ExternalLink size={14} />
             {t("releaseNotes")}
           </a>
         </Row>
         {children}
         <Row label={t("sourceCode")}>
-          <a className="text-button" href={`https://github.com/${repo}`} target="_blank" rel="noreferrer">
+          <a className="text-button" href={`https://github.com/${repo}`} target="_blank" onClick={externalClick} rel="noreferrer">
             <ExternalLink size={14} />
             GitHub
           </a>

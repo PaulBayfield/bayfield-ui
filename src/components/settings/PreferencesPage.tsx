@@ -7,6 +7,7 @@ import { useUiSettings, type Theme } from "../../lib/settings.tsx";
 import type { UiStringKey } from "../../lib/strings.ts";
 import { ExternalLink } from "../icons.tsx";
 import { PageHeader, Row, Select } from "./parts.tsx";
+import { externalClick } from "../../lib/links.ts";
 
 const THEMES: { id: Theme; label: UiStringKey }[] = [
   { id: "system", label: "themeSystem" },
@@ -48,7 +49,7 @@ export function ThemePicker() {
       </div>
       <p className="theme-manage">
         {t("manageThemesHint")}{" "}
-        <a className="theme-manage-link" href={PREFS_URL} target="_blank" rel="noopener">
+        <a className="theme-manage-link" href={PREFS_URL} target="_blank" onClick={externalClick} rel="noopener">
           {t("manageThemes")}
           <ExternalLink size={13} />
         </a>
