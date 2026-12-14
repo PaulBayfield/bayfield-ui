@@ -54,6 +54,7 @@ export const AppWindow = (p: P) => (
     <path d="M6 4v4" />
   </Icon>
 );
+export const Apple = (p: P) => <Icon {...p}><path d="M12 6.528V3a1 1 0 0 1 1-1h0" /><path d="M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21" /></Icon>;
 export const Archive = (p: P) => (
   <Icon {...p}>
     <rect width="20" height="5" x="2" y="3" rx="1" />
@@ -189,10 +190,12 @@ export const CarIcon = (p: P) => (
   </Icon>
 );
 export const Check = (p: P) => <Icon {...p}><path d="M20 6 9 17l-5-5" /></Icon>;
+export const ChefHat = (p: P) => <Icon {...p}><path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z" /><path d="M6 17h12" /></Icon>;
 export const ChevronDown = (p: P) => <Icon {...p}><path d="m6 9 6 6 6-6" /></Icon>;
 export const ChevronLeft = (p: P) => <Icon {...p}><path d="m15 18-6-6 6-6" /></Icon>;
 export const ChevronRight = (p: P) => <Icon {...p}><path d="m9 18 6-6-6-6" /></Icon>;
 export const ChevronUp = (p: P) => <Icon {...p}><path d="m18 15-6-6-6 6" /></Icon>;
+export const Circle = (p: P) => <Icon {...p}><circle cx="12" cy="12" r="10" /></Icon>;
 export const CircleAlert = (p: P) => <Icon {...p}><circle cx="12" cy="12" r="10" /><path d="M12 8v4" /><path d="M12 16h.01" /></Icon>;
 export const CircleCheck = (p: P) => <Icon {...p}><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></Icon>;
 export const CircleDashed = (p: P) => (
@@ -209,6 +212,7 @@ export const CircleDashed = (p: P) => (
 );
 export const CirclePause = (p: P) => <Icon {...p}><circle cx="12" cy="12" r="10" /><path d="M10 15V9" /><path d="M14 15V9" /></Icon>;
 export const CircleX = (p: P) => <Icon {...p}><circle cx="12" cy="12" r="10" /><path d="m15 9-6 6" /><path d="m9 9 6 6" /></Icon>;
+export const Clipboard = (p: P) => <Icon {...p}><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /></Icon>;
 export const ClipboardPaste = (p: P) => (
   <Icon {...p}>
     <rect x="8" y="2" width="8" height="4" rx="1" />
@@ -217,9 +221,11 @@ export const ClipboardPaste = (p: P) => (
 );
 export const Clock = (p: P) => <Icon {...p}><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></Icon>;
 export const Cloud = (p: P) => <Icon {...p}><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" /></Icon>;
+export const CloudCheck = (p: P) => <Icon {...p}><path d="m17 15-5.5 5.5L9 18" /><path d="M5 17.743A7 7 0 1 1 15.71 10h1.79a4.5 4.5 0 0 1 1.5 8.742" /></Icon>;
 export const CloudDrizzle = (p: P) => <Icon {...p}><CloudBase /><path d="M8 19v1" /><path d="M8 14v1" /><path d="M16 19v1" /><path d="M16 14v1" /><path d="M12 21v1" /><path d="M12 16v1" /></Icon>;
 export const CloudFog = (p: P) => <Icon {...p}><CloudBase /><path d="M16 17H7" /><path d="M17 21H9" /></Icon>;
 export const CloudLightning = (p: P) => <Icon {...p}><path d="M6 16.326A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.973" /><path d="m13 12-3 5h4l-3 5" /></Icon>;
+export const CloudOff = (p: P) => <Icon {...p}><path d="m2 2 20 20" /><path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193" /><path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 8h-1.79A7.008 7.008 0 0 0 10 5.07" /></Icon>;
 export const CloudRain = (p: P) => <Icon {...p}><CloudBase /><path d="M16 14v6" /><path d="M8 14v6" /><path d="M12 16v6" /></Icon>;
 export const CloudSnow = (p: P) => <Icon {...p}><CloudBase /><path d="M8 15h.01" /><path d="M8 19h.01" /><path d="M12 17h.01" /><path d="M12 21h.01" /><path d="M16 15h.01" /><path d="M16 19h.01" /></Icon>;
 export const CloudSun = (p: P) => <Icon {...p}><path d="M12 2v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="M20 12h2" /><path d="m19.07 4.93-1.41 1.41" /><path d="M15.947 12.65a4 4 0 0 0-5.925-4.128" /><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z" /></Icon>;
@@ -413,9 +419,9 @@ export const Headphones = (p: P) => (
     <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
   </Icon>
 );
-export const Heart = (p: P) => (
+export const Heart = ({ filled, ...p }: P & { filled?: boolean }) => (
   <Icon {...p}>
-    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" fill={filled ? "currentColor" : "none"} />
   </Icon>
 );
 export const HeartPulse = (p: P) => (
@@ -446,8 +452,10 @@ export const Home = (p: P) => (
     <rect x="3" y="16" width="7" height="5" rx="1" />
   </Icon>
 );
+export const House = (p: P) => <Icon {...p}><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></Icon>;
 export const ImageIcon = (p: P) => <Icon {...p}><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></Icon>;
 export const Info = (p: P) => <Icon {...p}><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></Icon>;
+export const Instagram = (p: P) => <Icon {...p}><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><line x1="17.5" x2="17.51" y1="6.5" y2="6.5" /></Icon>;
 export const Kanban = (p: P) => (
   <Icon {...p}>
     <rect width="18" height="18" x="3" y="3" rx="2" />
@@ -547,6 +555,7 @@ export const ListOrdered = (p: P) => (
     <path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1" />
   </Icon>
 );
+export const ListTodo = (p: P) => <Icon {...p}><rect x="3" y="5" width="6" height="6" rx="1" /><path d="m3 17 2 2 4-4" /><path d="M13 6h8" /><path d="M13 12h8" /><path d="M13 18h8" /></Icon>;
 export const ListTree = (p: P) => (
   <Icon {...p}>
     <path d="M21 12h-8" />
@@ -723,6 +732,7 @@ export const PopOut = (p: P) => (
     <rect x="12" y="13" width="10" height="7" rx="2" />
   </Icon>
 );
+export const Printer = (p: P) => <Icon {...p}><polyline points="6 9 6 2 18 2 18 9" /><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><rect width="12" height="8" x="6" y="14" /></Icon>;
 export const Refresh = (p: P) => (
   <Icon {...p}>
     <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
@@ -818,6 +828,7 @@ export const ShieldCheck = (p: P) => (
     <path d="m9 12 2 2 4-4" />
   </Icon>
 );
+export const ShoppingBasket = (p: P) => <Icon {...p}><path d="m15 11-1 9" /><path d="m19 11-4-7" /><path d="M2 11h20" /><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4" /><path d="M4.5 15.5h15" /><path d="m5 11 4-7" /><path d="m9 11 1 9" /></Icon>;
 export const ShoppingCart = (p: P) => <Icon {...p}><circle cx="8" cy="21" r="1" /><circle cx="19" cy="21" r="1" /><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" /></Icon>;
 export const Sliders = (p: P) => (
   <Icon {...p}>
@@ -893,6 +904,7 @@ export const Table = (p: P) => (
     <path d="M3 15h18" />
   </Icon>
 );
+export const Tag = (p: P) => <Icon {...p}><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /><circle cx="7.5" cy="7.5" r=".5" /></Icon>;
 export const Target = (p: P) => <Icon {...p}><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></Icon>;
 export const Terminal = (p: P) => <Icon {...p}><path d="m4 17 6-6-6-6" /><path d="M12 19h8" /></Icon>;
 export const ThumbsUp = (p: P) => (
@@ -957,6 +969,7 @@ export const Wrench = (p: P) => (
   </Icon>
 );
 export const X = (p: P) => <Icon {...p}><path d="M18 6 6 18" /><path d="m6 6 12 12" /></Icon>;
+export const Youtube = (p: P) => <Icon {...p}><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17" /><path d="m10 15 5-3-5-3z" /></Icon>;
 export const Zap = (p: P) => <Icon {...p}><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" /></Icon>;
 export const ZoomIn = (p: P) => (
   <Icon {...p}>
