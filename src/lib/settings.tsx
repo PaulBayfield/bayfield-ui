@@ -35,7 +35,8 @@ export const BASE_DEFAULTS: BaseSettings = {
 
 export interface SettingsValue<S extends BaseSettings, K extends string, F extends object = object> {
   settings: S;
-  update: (patch: Partial<S>) => void;
+  /** A patch, or a function of the current settings giving one (a list grown from its value). */
+  update: (patch: Partial<S> | ((s: S) => Partial<S>)) => void;
   t: Translate<K | UiStringKey>;
   f: Formats & F;
   lang: Lang;
@@ -64,6 +65,8 @@ export function createSettings<S extends BaseSettings, K extends string, F exten
   /** The app's own formats, added to (or replacing) the shared ones: f.clock(), f.distance()… They
    *  may depend on the settings (a distance unit). */
   formats?: (lang: Lang, shared: Formats, settings: S) => F;
+  /** More CSS variables for a custom theme, derived from its colours (the app's own variables). */
+  themeVars?: (custom: CustomTheme) => Record<string, string>;
   /** Adjusts what was stored before it's used (an older version's keys…). */
   migrate?: (stored: Record<string, unknown>) => Record<string, unknown>;
 }) {
@@ -110,7 +113,7 @@ export function createSettings<S extends BaseSettings, K extends string, F exten
     const customKey = JSON.stringify(activeCustomTheme(settings));
     const customVars = useMemo(() => {
       const custom = JSON.parse(customKey) as CustomTheme | null;
-      return custom ? themeVars(custom) : {};
+      return custom ? { ...themeVars(custom), ...options.themeVars?.(custom) } : {};
     }, [customKey]);
     useEffect(() => {
       const root = document.documentElement.style;
@@ -142,7 +145,7 @@ export function createSettings<S extends BaseSettings, K extends string, F exten
         settings,
         update: (patch) =>
           setSettings((s) => {
-            const next = { ...s, ...patch };
+            const next = { ...s, ...(typeof patch === "function" ? patch(s) : patch) };
             save(next);
             return next;
           }),
