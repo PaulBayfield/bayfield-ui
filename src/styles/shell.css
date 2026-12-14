@@ -354,7 +354,8 @@ input:disabled {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 24px;
+  /* Above a phone's home bar. */
+  bottom: calc(24px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
   z-index: 60;
   display: flex;
@@ -371,6 +372,12 @@ input:disabled {
 .toast.error {
   background: var(--accent);
   color: var(--on-accent);
+}
+.toast-action {
+  font-weight: 600;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .error-text {

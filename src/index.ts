@@ -31,7 +31,7 @@ export { ProfilePage, SecurityPage, SessionDuration, useSaveProfile, describeAge
 export { AboutPage, ShortcutsPage } from "./components/settings/AboutPage.tsx";
 
 // Components
-export { Dropdown, Dialog, ConfirmDialog, ToastProvider, useToast, Avatar, CopyButton, Spinner, PromptDialog } from "./components/common.tsx";
+export { Dropdown, Dialog, ConfirmDialog, ToastProvider, useToast, type ToastAction, Avatar, CopyButton, Spinner, PromptDialog } from "./components/common.tsx";
 export { ErrorBoundary } from "./components/ErrorBoundary.tsx";
 export { Dropdown as Floating } from "./components/pickers.tsx";
 export * from "./components/icons.tsx";

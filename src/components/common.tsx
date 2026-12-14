@@ -112,16 +112,22 @@ export function ConfirmDialog({
 
 // --- Toasts ---
 
-type ToastFn = (message: string, kind?: "info" | "error") => void;
+/** A button in the toast ("Undo"). */
+export interface ToastAction {
+  label: string;
+  run: () => void;
+}
+type ToastFn = (message: string, kind?: "info" | "error", action?: ToastAction) => void;
 const ToastContext = createContext<ToastFn>(() => {});
 export const useToast = () => useContext(ToastContext);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const [toast, setToast] = useState<{ message: string; kind: "info" | "error"; id: number } | null>(null);
-  const show = useCallback<ToastFn>((message, kind = "info") => setToast({ message, kind, id: Date.now() }), []);
+  const [toast, setToast] = useState<{ message: string; kind: "info" | "error"; action?: ToastAction; id: number } | null>(null);
+  const show = useCallback<ToastFn>((message, kind = "info", action) => setToast({ message, kind, action, id: Date.now() }), []);
   useEffect(() => {
     if (!toast) return;
-    const timer = window.setTimeout(() => setToast(null), toast.kind === "error" ? 6000 : 3500);
+    // Longer when there's something to read or to undo.
+    const timer = window.setTimeout(() => setToast(null), toast.kind === "error" || toast.action ? 6000 : 3500);
     return () => window.clearTimeout(timer);
   }, [toast]);
   return (
@@ -129,7 +135,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       {toast && (
         <div className={`toast${toast.kind === "error" ? " error" : ""}`} role="status" key={toast.id}>
-          {toast.message}
+          <span>{toast.message}</span>
+          {toast.action && (
+            <button
+              className="toast-action"
+              onClick={() => {
+                toast.action!.run();
+                setToast(null);
+              }}
+            >
+              {toast.action.label}
+            </button>
+          )}
         </div>
       )}
     </ToastContext.Provider>
